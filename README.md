@@ -9,4 +9,12 @@ Open it at https://quocthang01.github.io/task-board/
 - **New versions** appear when you refresh the page. Your data is kept.
 - **This repository is public.** It holds the app and made-up sample data only. Do not add backups, or real project, client or staff names.
 
-The whole app is one file, `index.html`, with no build step. It includes [ExcelJS](https://github.com/exceljs/exceljs) (MIT) for the Excel export, and the Nunito and Lora fonts (SIL Open Font License).
+## Questions
+
+`questions.html` is a separate page for questions to engineers, each with screenshots: https://quocthang01.github.io/task-board/questions.html
+
+- Ctrl+V adds a question with the screenshot, or adds the picture to the row being edited.
+- The list goes out as a table for Outlook, an Excel file or a Word file, with the pictures inside and no link to this site.
+- Questions and pictures stay in the browser (IndexedDB), and the page is not allowed to connect to any server. It has its own backup file.
+
+Each page is one file, `index.html` and `questions.html`, with no build step. They include [ExcelJS](https://github.com/exceljs/exceljs) (MIT) for the Excel export, and the Nunito and Lora fonts (SIL Open Font License).
