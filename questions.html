@@ -85,21 +85,24 @@ body:has(dialog[open]) :is(.fx i,.disc){animation-play-state:paused}
 @media(min-width:761px){header .row button,.head button{min-height:34px;padding:4px 12px;font-size:14px;border-radius:10px}}
 /* ---- this page: one table of questions, edited in place ---- */
 .on nav a{color:inherit;text-decoration:none;padding:4px 0;border-bottom:2px solid transparent;flex:none}.on nav a:hover{text-decoration:underline;text-underline-offset:6px}.on nav [aria-current]{font-weight:750;border-color:currentColor}
-#v{align-content:start}#scope,.qt select{white-space:nowrap}
+#v{align-content:start}[data-fl],.qt select{white-space:nowrap}
 .how{border:1px dashed var(--line);border-radius:12px;padding:12px 18px;color:var(--mute);font-size:15px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}.how b{color:var(--ink)}
 kbd{font:inherit;font-weight:700;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:0 7px}
-.qt td{vertical-align:top;padding:14px 14px 14px 0}.qt .no{width:44px;font:700 17px/40px var(--head)}.qt th.no{font:inherit;font-size:14px}.qt .pc{width:252px}.qt .wh{width:158px}.qt .st{width:128px}.qt .an{width:22%}
+.qt td{vertical-align:top;padding:14px 14px 14px 0}.qt .no{width:44px;font:700 17px/40px var(--head)}.qt th.no{font:inherit;font-size:14px}.wrap{max-width:1560px}.qt .pc{width:214px}.qt .pj{width:186px}.qt .wh{width:150px}.qt .st{width:122px}.qt .an{width:19%}
 .qt tbody tr:focus-within{background:color-mix(in srgb,var(--main) 7%,transparent)}
 .qt :is(textarea,input:not([type=checkbox]),select){width:100%;display:block;background:none;border-radius:9px;padding:7px 9px;min-height:40px}.qt :is(textarea,input:not([type=checkbox]),select):hover{background:color-mix(in srgb,var(--soft) 60%,var(--card))}.qt :is(textarea,input:not([type=checkbox]),select):focus{background:var(--card)}
 .qt textarea{resize:none;field-sizing:content;min-height:40px;line-height:1.45}.qt .q textarea{min-height:64px;font-weight:650}
 .qt .sm.sm{font-size:14px;min-height:32px;padding-block:4px;color:var(--mute)}.qt .sm:focus{color:var(--ink)}
 .qt .st select{display:inline-flex;font-weight:700;color:var(--c);width:auto}
-.ph{display:grid;gap:8px;justify-items:start}.ph>button{padding:0;border:0;background:none;min-height:0;border-radius:8px;overflow:hidden;cursor:zoom-in;box-shadow:0 0 0 1px var(--line)}.ph>button:hover{box-shadow:0 0 0 2px var(--main)}.ph img{display:block;max-width:236px;max-height:190px;background:#fff}
-.ph .slot{cursor:pointer;width:236px;min-height:64px;box-shadow:none;border:1px dashed var(--line);border-radius:10px;font-size:14px;color:var(--mute)}.ph .slot:hover{box-shadow:none;border-color:var(--main)}.ph .slot:focus{border-color:var(--main);color:var(--ink)}
+.ph{display:grid;gap:8px;justify-items:start}.ph>button{padding:0;border:0;background:none;min-height:0;border-radius:8px;overflow:hidden;cursor:zoom-in;box-shadow:0 0 0 1px var(--line)}.ph>button:hover{box-shadow:0 0 0 2px var(--main)}.ph img{display:block;max-width:200px;max-height:170px;background:#fff}
+.ph .slot{cursor:pointer;width:200px;min-height:64px;box-shadow:none;border:1px dashed var(--line);border-radius:10px;font-size:14px;color:var(--mute)}.ph .slot:hover{box-shadow:none;border-color:var(--main)}.ph .slot:focus{border-color:var(--main);color:var(--ink)}
 .over{outline:2px dashed var(--main);outline-offset:-2px}
-#dlg.zoom{width:max-content;max-width:96vw;max-height:96vh;zoom:1}#dlg.zoom img{display:block;max-width:min(1500px,calc(96vw - 60px));max-height:calc(96vh - 160px);background:#fff;border-radius:8px}
+#toast{border-radius:20px}#dlg.zoom{width:max-content;max-width:96vw;max-height:96vh;zoom:1}#dlg.zoom img{display:block;max-width:min(1500px,calc(96vw - 60px));max-height:calc(96vh - 160px);background:#fff;border-radius:8px}
 .foot{border-top:1px solid var(--line);padding-top:16px;color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between}
-@media(max-width:900px){.qt thead{display:none}.qt,.qt tbody{display:block}.qt tr{display:grid;grid-template-columns:40px 44px minmax(0,1fr);border-bottom:1px solid var(--line);padding-block:12px}.qt td{border:0;padding:4px 0;grid-column:1/-1;width:auto!important}.qt td.k{grid-column:1}.qt td.no{grid-column:2}.qt td.an::before{content:"Answer";font-size:14px;color:var(--mute)}}
+.fb{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}.fb i{font-style:normal;color:var(--mute)}.fb select{min-height:36px;max-width:210px;padding:4px 11px;font-size:15px;overflow:hidden;text-overflow:ellipsis}.fb select.set{font-weight:700;background:var(--fill)}.fb .txt{margin-inline-start:6px;font-size:14px}
+.sy{display:flex;gap:10px;align-items:center}.sy small{font-size:13px;color:var(--mute);white-space:nowrap}.sy button{min-height:34px;padding:4px 12px;font-size:14px;border-radius:10px}
+@media(max-width:1400px){.qt td{padding-inline-end:8px}.qt .pc{width:174px}.ph img{max-width:164px}.ph .slot{width:164px}.qt .pj{width:154px}.qt .wh{width:142px}.qt .st{width:114px}.qt .an{width:17%}}
+@media(max-width:1000px){.qt thead{display:none}.qt,.qt tbody{display:block}.qt tr{display:grid;grid-template-columns:40px 44px minmax(0,1fr);border-bottom:1px solid var(--line);padding-block:12px}.qt td{border:0;padding:4px 0;grid-column:1/-1;width:auto!important}.qt td.k{grid-column:1}.qt td.no{grid-column:2}.qt td.an::before{content:"Answer";font-size:14px;color:var(--mute)}}
 </style>
 </head>
 <body>
@@ -163,14 +166,14 @@ const MO='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),fd=s=>{con
 const dn=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};
 
 /* ---- data ---- */
-let qs=[],scope='',tab='open',undo=[],find='';const pics=new Map(),ticked=new Set();
+let qs=[],tab='open',undo=[],find='';const pics=new Map(),ticked=new Set();
 let idb,wasQ=new Map(),wasP=new Set(),chain=Promise.resolve(),meta={backup:''};
 const chan='BroadcastChannel'in window?new BroadcastChannel('questions'):null;
 const ask=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const openDb=()=>{const r=indexedDB.open('questions',1);r.onupgradeneeded=()=>{r.result.createObjectStore('q',{keyPath:'id'});r.result.createObjectStore('pic',{keyPath:'id'})};return ask(r)};
 const str=(v,n=20000)=>typeof v==='string'?v.slice(0,n):'';
 /* everything read in, backups included, passes through here */
-const cleanQ=(q,has)=>({id:str(q.id,80)||uid(),no:Math.max(1,Math.floor(+q.no)||1),at:+q.at||0,project:str(q.project,300),text:str(q.text),loc:str(q.loc,500),to:str(q.to,300),date:/^\d{4}-\d\d-\d\d$/.test(q.date)?q.date:'',status:Object.hasOwn(ST,q.status)?q.status:'open',answer:str(q.answer),pics:(Array.isArray(q.pics)?q.pics:[]).filter(has)});
+const cleanQ=(q,has)=>({id:str(q.id,80)||uid(),no:Math.max(1,Math.floor(+q.no)||1),at:+q.at||0,project:str(q.project,300),task:str(q.task,300),code:str(q.code,100),text:str(q.text),loc:str(q.loc,500),to:str(q.to,300),date:/^\d{4}-\d\d-\d\d$/.test(q.date)?q.date:'',status:Object.hasOwn(ST,q.status)?q.status:'open',answer:str(q.answer),pics:(Array.isArray(q.pics)?q.pics:[]).filter(has)});
 async function load(){
  const t=idb.transaction(['q','pic']),[a,b]=await Promise.all([ask(t.objectStore('q').getAll()),ask(t.objectStore('pic').getAll())]);
  pics.clear();b.forEach(p=>pics.set(p.id,p));qs=a.map(q=>cleanQ(q,i=>pics.has(i)));
@@ -190,15 +193,50 @@ function commit(fn,msg){keep(snap());fn();save();render();if(msg)toast(msg)}
 let tt;function toast(m,ms=3500){const e=$('#toast');e.textContent=m;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,ms)}
 /* a second tab with this page open follows along; it waits while something is being typed here */
 let stale=false;const typing=()=>document.activeElement?.closest?.('#v textarea,#v input,#v select');
-async function follow(){if(typing()||dlg.open){stale=true;return}stale=false;await load();undo=[];render()}
+async function follow(){if(typing()||dlg.open){stale=true;return}stale=false;await load();readLists();undo=[];render()}
 if(chan)chan.onmessage=follow;
 
 const Q=id=>qs.find(q=>q.id===id),filled=q=>q.text.trim()||q.pics.length;
-/* projects and people typed on the Task board in this browser are offered as suggestions, read only */
-function board(){try{const o=JSON.parse(localStorage.getItem(BOARD)||'null');return o&&!o.sample?o:null}catch(e){return null}}
-const uniq=a=>[...new Set(a.map(x=>String(x||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
-const projects=()=>uniq([...qs.map(q=>q.project),...(board()?.projects||[]).map(p=>p.name)]),people=()=>uniq([...qs.map(q=>q.to),...(board()?.members||[]).map(p=>p.name)]);
-const inScope=()=>qs.filter(q=>!scope||q.project===scope),hit=q=>!find||[q.text,q.loc,q.to,q.answer,q.project].join(' ').toLowerCase().includes(find.trim().toLowerCase());
+const uniq=l=>[...new Set(l.map(x=>String(x||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+
+/* ---- lists from the Task board: copied from its data in this same browser, only when Sync is pressed, and never written back ---- */
+const NOLIST={at:'',projects:[],tasks:[],people:[]};let lists=NOLIST;
+function readLists(){try{lists={...NOLIST,...JSON.parse(localStorage.getItem('questions.lists')||'{}')}}catch(e){lists=NOLIST}}
+const LP=n=>lists.projects.filter(p=>!n||p.name===n),LT=n=>{const s=new Set(LP(n).map(p=>p.id));return lists.tasks.filter(t=>s.has(t.pid))},taskOf=(n,p)=>LT(p).find(t=>t.name===n);
+const codeName=c=>{const x=lists.projects.flatMap(p=>p.codes).find(x=>x.code===c);return x?.name?`${c} ${x.name}`:c};
+function sync(){
+ let o;try{o=JSON.parse(localStorage.getItem(BOARD)||'null')}catch(e){}
+ if(!Array.isArray(o?.projects)||!Array.isArray(o.tasks)||!Array.isArray(o.members))return toast('No Task board data in this browser. Open Task board here first.',6000);
+ /* the board starts with made-up projects and people, and real ones may have been added beside them: leave out only the made-up ones */
+ if(o.sample){o.projects=o.projects.filter(p=>!(/^p[12]$/.test(p.id)&&['12-storey office building','Assembly factory'].includes(p.name)));o.members=o.members.filter(m=>!/@example\.com$/.test(m.email||''));if(!o.projects.length&&!o.members.length)return toast('The Task board only holds its sample data, so there is nothing to sync yet.',6000)}
+ o.tasks=o.tasks.filter(t=>o.projects.some(p=>p.id===t.project));
+ const S=v=>str(v,300).trim(),old=lists,now={at:new Date().toISOString(),projects:o.projects.map(p=>({id:p.id,name:S(p.name),codes:(p.codes||[]).map(c=>({id:c.id,code:S(c.code),name:S(c.name)}))}))};
+ now.tasks=o.tasks.map(t=>({id:t.id,pid:t.project,name:S(t.name),code:now.projects.find(p=>p.id===t.project)?.codes.find(c=>c.id===t.bk)?.code||''}));now.people=o.members.map(m=>({id:m.id,name:S(m.name)}));
+ /* a name changed on the board since the last sync changes in the questions too; anything deleted there stays in the questions */
+ const next=qs.map(q=>{
+  const n={...q},p0=old.projects.find(p=>p.name===q.project),p1=p0&&now.projects.find(p=>p.id===p0.id);if(p1)n.project=p1.name;
+  const t0=p0&&old.tasks.find(t=>t.pid===p0.id&&t.name===q.task),t1=t0&&now.tasks.find(t=>t.id===t0.id&&t.pid===p0.id);if(t1)n.task=t1.name;
+  const c0=p0?.codes.find(c=>c.code===q.code),c1=c0&&p1?.codes.find(c=>c.id===c0.id);if(c1)n.code=c1.code;
+  const own=now.projects.find(p=>p.name===n.project),t=own&&now.tasks.find(t=>t.pid===own.id&&t.name===n.task);if(t?.code&&(!q.code||q.code===t0?.code))n.code=t.code;
+  const m0=old.people.find(m=>m.name===q.to),m1=m0&&now.people.find(m=>m.id===m0.id);if(m1)n.to=m1.name;return n});
+ const ch=next.filter((q,i)=>JSON.stringify(q)!==JSON.stringify(qs[i])).length;
+ try{localStorage.setItem('questions.lists',JSON.stringify(now))}catch(e){return toast('This browser could not save the lists.')}lists=now;
+ if(ch)commit(()=>{qs=next});else{render();chan?.postMessage(1)}
+ toast(`Synced ${pl(now.projects.length,'project')}, ${pl(now.tasks.length,'task')}, ${pl(now.projects.reduce((n,p)=>n+p.codes.length,0),'code')} and ${now.people.length} ${now.people.length===1?'person':'people'}.${ch?` ${pl(ch,'question')} updated.`:''}`,6000);
+}
+
+/* ---- filters: each one narrows the choices of those after it ---- */
+const NONE='\u0000',F={project:'',task:'',code:'',to:'',date:''},KEYS=Object.keys(F),ALL={project:'All projects',task:'All tasks',code:'All codes',to:'All engineers',date:'All dates'},NO={project:'No project',task:'No task',code:'No code',to:'No engineer',date:'No date'};
+const week=()=>{const n=dn(today());return n-(n+3)%7},inDate=(d,v)=>v==='week'?!!d&&dn(d)>=week()&&dn(d)<week()+7:v==='month'?d.slice(0,7)===today().slice(0,7):d===v;
+const pass=(q,k)=>{const v=F[k];return!v||(v===NONE?!q[k]:k==='date'?inDate(q.date,v):q[k]===v)},under=n=>qs.filter(q=>KEYS.slice(0,n).every(k=>pass(q,k)));
+const listed={project:()=>lists.projects.map(p=>p.name),task:()=>F.project===NONE?[]:LT(F.project).map(t=>t.name),code:()=>F.project===NONE||F.task===NONE?[]:F.task?LT(F.project).filter(t=>t.name===F.task).map(t=>t.code):LP(F.project).flatMap(p=>p.codes.map(c=>c.code))};
+function options(k){
+ const l=under(KEYS.indexOf(k)),v=uniq([...l.map(q=>q[k]),...(listed[k]?.()||[])]),o=v.map(x=>[x,k==='code'?codeName(x):k==='date'?fd(x):x]);if(k==='date'){o.reverse();o.unshift(['week','This week'],['month','This month'])}
+ if(l.some(q=>!q[k]))o.push([NONE,NO[k]]);return[['',ALL[k]],...o];
+}
+const filters=()=>KEYS.map(k=>{const o=options(k);if(!o.some(x=>x[0]===F[k]))F[k]='';return`<select data-fl="${k}" aria-label="${ALL[k]}" class="${F[k]?'set':''}">${o.map(([v,t],i)=>`<option value="${i}" ${v===F[k]?'selected':''}>${esc(t)}</option>`).join('')}</select>`}).join('<i aria-hidden="true">›</i>')+(KEYS.some(k=>F[k])?'<button class="txt" data-a="clear">Clear</button>':'');
+const synced=()=>{if(!lists.at)return'Not synced yet';const d=new Date(lists.at);return`Synced ${d.getDate()} ${MO[d.getMonth()]}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+const inScope=()=>under(KEYS.length),hit=q=>!find||[q.text,q.loc,q.to,q.answer,q.project,q.task,q.code].join(' ').toLowerCase().includes(find.trim().toLowerCase());
 const shown=()=>inScope().filter(q=>(tab==='all'||q.status===tab)&&hit(q)).sort((a,b)=>b.at-a.at);
 const nextNo=p=>Math.max(0,...qs.filter(q=>q.project===p).map(q=>q.no))+1;
 
@@ -208,19 +246,21 @@ const tabs=()=>TABS.map(([k,l])=>`<button data-a="tab" data-k="${k}" aria-presse
 const cellPics=q=>`${q.pics.map(i=>`<button data-a="zoom" data-k="${esc(i)}" title="Enlarge"><img src="${pics.get(i).small}" alt="Picture for question ${q.no}"></button>`).join('')}${q.pics.length?'':'<button class="slot" data-a="slot">Click here, then Ctrl+V</button>'}`;
 const field=(n,v,ph,x='')=>`<input class="sm" data-f="${n}" value="${esc(v)}" placeholder="${ph}" aria-label="${ph}" autocomplete="off" ${x}>`;
 const row=q=>`<tr data-id="${esc(q.id)}"><td class="k"><label><input type="checkbox" data-k="${esc(q.id)}" aria-label="Select question ${q.no}" ${ticked.has(q.id)?'checked':''}></label></td><td class="no">${q.no}</td><td class="pc"><div class="ph">${cellPics(q)}</div></td>
-<td class="q"><textarea data-f="text" rows="2" placeholder="Type the question" aria-label="Question">${esc(q.text)}</textarea>${field('loc',q.loc,'Location, e.g. Level 3, grid C/5')}${scope?'':field('project',q.project,'Project','list="dl-p"')}</td>
+<td class="q"><textarea data-f="text" rows="2" placeholder="Type the question" aria-label="Question">${esc(q.text)}</textarea>${field('loc',q.loc,'Location, e.g. Level 3, grid C/5')}</td>
+<td class="pj">${field('project',q.project,'Project','list="dl-p"')}${field('task',q.task,'Task','list="dl-t"')}${field('code',q.code,'Code','list="dl-c"')}</td>
 <td class="wh"><input data-f="to" value="${esc(q.to)}" placeholder="Engineer" aria-label="Asked to" list="dl-w" autocomplete="off"><input class="sm" type="date" data-f="date" value="${q.date}" aria-label="Date asked"></td>
 <td class="st"><select data-f="status" class="${q.status==='open'?'s-todo':'s-done'}" aria-label="Status">${Object.entries(ST).map(([k,l])=>`<option value="${k}" ${k===q.status?'selected':''}>${l}</option>`).join('')}</select></td>
 <td class="an"><textarea data-f="answer" rows="2" placeholder="Answer" aria-label="Answer">${esc(q.answer)}</textarea></td></tr>`;
 function render(){
- if(scope&&!projects().includes(scope))scope='';const l=shown(),ids=new Set(l.map(q=>q.id));[...ticked].forEach(i=>ids.has(i)||ticked.delete(i));
- $('#v').innerHTML=`<div class="head"><div><select id="scope" aria-label="Project shown"><option value="">All projects</option>${projects().map(p=>`<option ${p===scope?'selected':''}>${esc(p)}</option>`).join('')}</select></div><div class="row"><button class="main" data-a="copy"></button><button data-a="xlsx">Excel</button><button data-a="docx">Word</button></div></div>
+ const fl=filters(),l=shown(),ids=new Set(l.map(q=>q.id));[...ticked].forEach(i=>ids.has(i)||ticked.delete(i));
+ $('#v').innerHTML=`<div class="head"><h1>Questions</h1><div class="row"><button class="main" data-a="copy"></button><button data-a="xlsx">Excel</button><button data-a="docx">Word</button></div></div>
+ <div class="tb"><div class="fb" role="group" aria-label="Filters">${fl}</div><div class="sy"><small></small><button data-a="sync" title="Copy projects, tasks, codes and people from the Task board in this browser">Sync from Task board</button></div></div>
  ${qs.length?`<div class="tb"><div class="tf" role="group" aria-label="Questions shown">${tabs()}</div><input type="search" id="find" placeholder="Search questions" aria-label="Search questions" value="${esc(find)}"></div>`:''}
  <p class="how"><span><kbd>Ctrl</kbd> <kbd>V</kbd> anywhere adds a <b>new question</b> with your screenshot.</span><span>While you are in a row, it adds the picture to <b>that question</b>.</span></p>
- ${l.length?`<table class="qt sel"><thead><tr><th class="k"><label><input type="checkbox" id="kall" aria-label="Select all"></label><div id="sb" hidden><span></span><button class="del" data-a="del">Delete</button><button data-a="none">Cancel</button></div></th><th class="no">No.</th><th>Picture</th><th>Question and location</th><th>Asked to, date</th><th>Status</th><th>Answer</th></tr></thead><tbody>${l.map(row).join('')}</tbody></table>`
+ ${l.length?`<table class="qt sel"><thead><tr><th class="k"><label><input type="checkbox" id="kall" aria-label="Select all"></label><div id="sb" hidden><span></span><button class="del" data-a="del">Delete</button><button data-a="none">Cancel</button></div></th><th class="no">No.</th><th>Picture</th><th>Question and location</th><th>Project, task, code</th><th>Asked to, date</th><th>Status</th><th>Answer</th></tr></thead><tbody>${l.map(row).join('')}</tbody></table>`
  :`<div class="empty"><h2>${qs.length?(find?'Nothing matches your search':tab==='answered'?'No answers yet':'No open questions here'):'No questions yet'}</h2><p>Take a screenshot with Windows + Shift + S, come back here and press Ctrl+V.</p></div>`}
  <div class="foot"><span>Kept only in this browser on this computer. Clearing browsing data deletes it. ${meta.backup?`Last backup: ${fd(meta.backup)}.`:'No backup yet.'}</span><span class="row"><button data-a="backup">Download backup</button><button data-a="restore">Open a backup</button></span></div>
- <datalist id="dl-p">${projects().map(p=>`<option value="${esc(p)}">`).join('')}</datalist><datalist id="dl-w">${people().map(p=>`<option value="${esc(p)}">`).join('')}</datalist>`;
+ ${['p','t','c','w'].map(k=>`<datalist id="dl-${k}"></datalist>`).join('')}`;
  $('#undo').disabled=!undo.length;bar();
 }
 /* what goes out: the ticked rows, or every row shown when nothing is ticked */
@@ -228,11 +268,11 @@ const chosen=()=>{const l=shown().filter(filled),t=l.filter(q=>ticked.has(q.id))
 function bar(){
  const n=ticked.size,all=$('#kall');if(all){all.checked=n&&n===shown().length;all.indeterminate=n>0&&!all.checked;$('#sb').hidden=!n;$('#sb span').textContent=`${n} selected`}
  const c=chosen().length;$('[data-a=copy]').textContent=c?`Copy ${c} for Outlook`:'Copy for Outlook';document.querySelectorAll('#v .head button').forEach(b=>b.disabled=!c);
- const t=$('.tf');if(t)t.innerHTML=tabs();
+ const t=$('.tf');if(t)t.innerHTML=tabs();$('.fb').innerHTML=filters();$('.sy small').textContent=synced();
 }
 function addQ(ids=[]){
- const last=[...qs].sort((a,b)=>b.at-a.at)[0],p=scope||last?.project||'',q={id:uid(),no:nextNo(p),at:Math.max(Date.now(),(last?.at||0)+1),project:p,text:'',loc:'',to:(last?.project===p&&last.to)||'',date:today(),status:'open',answer:'',pics:ids};
- if(tab==='answered')tab='open';find='';commit(()=>qs.push(q));const r=$(`tr[data-id="${q.id}"]`);r.querySelector('textarea').focus();r.scrollIntoView({block:'nearest'});
+ const last=[...qs].sort((a,b)=>b.at-a.at)[0],v=k=>F[k]===NONE?'':F[k],p=F.project?v('project'):last?.project||'',task=v('task'),q={id:uid(),no:nextNo(p),at:Math.max(Date.now(),(last?.at||0)+1),project:p,task,code:v('code')||(task&&taskOf(task,p)?.code)||'',text:'',loc:'',to:F.to?v('to'):(last?.project===p&&last.to)||'',date:today(),status:'open',answer:'',pics:ids};
+ if(tab==='answered')tab='open';find='';for(const k of KEYS)if(!pass(q,k))F[k]='';commit(()=>qs.push(q));const r=$(`tr[data-id="${q.id}"]`);r.querySelector('textarea').focus();r.scrollIntoView({block:'nearest'});
 }
 
 /* ---- pictures ---- */
@@ -270,16 +310,17 @@ const dlg=$('#dlg');dlg.addEventListener('close',()=>{if(zUrl)URL.revokeObjectUR
 
 /* ---- sending out: one list of columns feeds Outlook, Excel and Word. Columns with nothing in them are left out ---- */
 function sheet(){
- const l=chosen(),ps=uniq(l.map(q=>q.project)),mixed=new Set(l.map(q=>q.project)).size>1,any=k=>l.some(q=>q[k].trim());
- const cols=[['no','No.',54,q=>q.no],mixed&&['project','Project',120,q=>q.project],any('loc')&&['loc','Location',130,q=>q.loc],['text','Question',270,q=>q.text],l.some(q=>q.pics.length)&&['pics','Picture',BOX[0]+16,null],any('to')&&['to','Asked to',110,q=>q.to],any('date')&&['date','Date asked',96,q=>fd(q.date)],new Set(l.map(q=>q.status)).size>1&&['status','Status',84,q=>ST[q.status]],['answer','Answer',250,q=>q.answer]].filter(Boolean).map(([k,h,w,f])=>({k,h,w,f}));
- return{l,cols,title:ps.length===1&&!mixed?'Questions: '+ps[0]:'Questions',name:'Questions-'+(ps.length===1&&!mixed?ps[0].replace(/[^\p{L}\p{N}]+/gu,'-').slice(0,60)+'-':'')+today()};
+ /* a project, task or code that every row shares goes in the title instead of a column */
+ const l=chosen(),any=k=>l.some(q=>q[k].trim()),G=['project','task','code'],same=G.filter(k=>any(k)&&new Set(l.map(q=>q[k])).size===1),col=k=>any(k)&&!same.includes(k),head=same.map(k=>k==='code'?codeName(l[0].code):l[0][k]);
+const cols=[['no','No.',54,q=>q.no],col('project')&&['project','Project',120,q=>q.project],col('task')&&['task','Task',130,q=>q.task],col('code')&&['code','Code',90,q=>q.code],any('loc')&&['loc','Location',130,q=>q.loc],['text','Question',270,q=>q.text],l.some(q=>q.pics.length)&&['pics','Picture',BOX[0]+16,null],any('to')&&['to','Asked to',110,q=>q.to],any('date')&&['date','Date asked',96,q=>fd(q.date)],new Set(l.map(q=>q.status)).size>1&&['status','Status',84,q=>ST[q.status]],['answer','Answer',250,q=>q.answer]].filter(Boolean).map(([k,h,w,f])=>({k,h,w,f}));
+ return{l,cols,title:['Questions',head.join(', ')].filter(Boolean).join(': '),name:['Questions',...head.map(x=>x.replace(/[^\p{L}\p{N}]+/gu,'-').slice(0,40)),today()].join('-')};
 }
 /* Outlook lays a table out with Word's engine: plain attributes and inline styles only.
    The copy event is used, not navigator.clipboard, because that one also puts this page's address on the clipboard. */
 function copy(){
- const{l,cols}=sheet(),F='font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#000000;',B='border:1px solid #bfbfbf;padding:5px 7px;vertical-align:top;text-align:left;',txt=v=>esc(v).replace(/\r?\n/g,'<br>')||'&nbsp;';
- const html=`<table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;${F}"><tr>${cols.map(c=>`<th width="${c.w}" bgcolor="#e9edf3" style="${B}${F}font-weight:bold;width:${c.w}px;background:#e9edf3">${c.h}</th>`).join('')}</tr>${l.map(q=>`<tr>${cols.map(c=>`<td width="${c.w}" valign="top" style="${B}${F}width:${c.w}px">${c.k==='pics'?q.pics.map(i=>{const p=pics.get(i),[w,h]=fit(p.w,p.h);return`<img src="${p.small}" width="${w}" height="${h}" alt="Question ${q.no}" style="width:${w}px;height:${h}px">`}).join('<br>')||'&nbsp;':txt(c.f(q))}</td>`).join('')}</tr>`).join('')}</table>`;
- const cell=v=>/[\t\n"]/.test(v)?`"${v.replace(/"/g,'""')}"`:v,plain=[cols.map(c=>c.h),...l.map(q=>cols.map(c=>c.k==='pics'?(q.pics.length?`(${pl(q.pics.length,'picture')})`:''):cell(String(c.f(q)))))].map(r=>r.join('\t')).join('\n');
+ const{l,cols,title}=sheet(),F='font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#000000;',B='border:1px solid #bfbfbf;padding:5px 7px;vertical-align:top;text-align:left;',txt=v=>esc(v).replace(/\r?\n/g,'<br>')||'&nbsp;';
+ const html=`<p style="${F}margin:0 0 8px"><b>${esc(title)}</b></p><table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;${F}"><tr>${cols.map(c=>`<th width="${c.w}" bgcolor="#e9edf3" style="${B}${F}font-weight:bold;width:${c.w}px;background:#e9edf3">${c.h}</th>`).join('')}</tr>${l.map(q=>`<tr>${cols.map(c=>`<td width="${c.w}" valign="top" style="${B}${F}width:${c.w}px">${c.k==='pics'?q.pics.map(i=>{const p=pics.get(i),[w,h]=fit(p.w,p.h);return`<img src="${p.small}" width="${w}" height="${h}" alt="Question ${q.no}" style="width:${w}px;height:${h}px">`}).join('<br>')||'&nbsp;':txt(c.f(q))}</td>`).join('')}</tr>`).join('')}</table>`;
+ const cell=v=>/[\t\n"]/.test(v)?`"${v.replace(/"/g,'""')}"`:v,plain=title+'\n\n'+[cols.map(c=>c.h),...l.map(q=>cols.map(c=>c.k==='pics'?(q.pics.length?`(${pl(q.pics.length,'picture')})`:''):cell(String(c.f(q)))))].map(r=>r.join('\t')).join('\n');
  let done=false;const put=e=>{e.preventDefault();e.stopImmediatePropagation();e.clipboardData.setData('text/html',html);e.clipboardData.setData('text/plain',plain);done=true};
  document.addEventListener('copy',put,true);document.execCommand('copy');document.removeEventListener('copy',put,true);
  toast(done?`${pl(l.length,'question')} copied. Press Ctrl+V in your email. If a picture is missing there, use Word instead.`:'The browser blocked copying. Use Excel or Word instead.',7000);
@@ -337,31 +378,35 @@ const PNG='data:image/png;base64,';
 async function restore(file){
  const o=JSON.parse(await file.text());if(o?.kind!=='questions'||!Array.isArray(o.qs)||!Array.isArray(o.pics))throw Error('not a backup');const got=new Map();
  for(const p of o.pics){if(typeof p.id!=='string'||!str(p.full,1e9).startsWith(PNG)||!/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(p.small)||!(p.w>0&&p.h>0))continue;const b=atob(p.full.slice(PNG.length)),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);got.set(p.id,{id:p.id,w:+p.w,h:+p.h,small:p.small,full:new Blob([u],{type:'image/png'})})}
- const l=o.qs.map(q=>cleanQ(q,i=>got.has(i)));got.forEach((p,i)=>pics.set(i,p));commit(()=>{qs=l;scope='';tab='all';find='';ticked.clear()},`${pl(l.length,'question')} opened. Undo returns to your earlier list.`);
+ const l=o.qs.map(q=>cleanQ(q,i=>got.has(i)));got.forEach((p,i)=>pics.set(i,p));commit(()=>{qs=l;KEYS.forEach(k=>F[k]='');tab='all';find='';ticked.clear()},`${pl(l.length,'question')} opened. Undo returns to your earlier list.`);
 }
 
 /* ---- actions ---- */
 const busy=f=>async b=>{b.disabled=true;try{await f()}catch(e){console.error(e);toast('Export failed: '+e.message)}b.disabled=false};
-const A={add:()=>addQ(),undo:()=>{if(!undo.length)return;qs=JSON.parse(undo.pop());save();render();toast('Undone')},tab:b=>{tab=b.dataset.k;ticked.clear();render();$(`.tf [data-k=${tab}]`).focus()},slot:()=>toast('Now press Ctrl+V to paste the screenshot here'),zoom,close:()=>dlg.close(),
+const A={sync,clear:()=>{KEYS.forEach(k=>F[k]='');ticked.clear();render()},add:()=>addQ(),undo:()=>{if(!undo.length)return;qs=JSON.parse(undo.pop());save();render();toast('Undone')},tab:b=>{tab=b.dataset.k;ticked.clear();render();$(`.tf [data-k=${tab}]`).focus()},slot:()=>toast('Now press Ctrl+V to paste the screenshot here'),zoom,close:()=>dlg.close(),
  unpic:b=>{dlg.close();commit(()=>{const q=Q(b.dataset.id);q.pics=q.pics.filter(i=>i!==b.dataset.k)},'Picture deleted. Undo brings it back.')},
  none:()=>{ticked.clear();document.querySelectorAll('.k input').forEach(c=>c.checked=false);bar()},del:()=>{const n=ticked.size;commit(()=>{qs=qs.filter(q=>!ticked.has(q.id));ticked.clear()},`${pl(n,'question')} deleted. Undo brings ${n===1?'it':'them'} back.`)},
  copy,xlsx:busy(xlsx),docx:busy(docx),backup:busy(backup),restore:()=>$('#file').click()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b)});
 let before,wait;
-document.addEventListener('focusin',e=>{if(e.target.dataset?.f)before=snap()});
+document.addEventListener('focusin',e=>{const f=e.target.dataset?.f;if(!f)return;before=snap();const q=Q(rowOf(e.target)),fill=(k,l,t=()=>'')=>$('#dl-'+k).innerHTML=uniq(l).map(x=>`<option value="${esc(x)}">${esc(t(x))}</option>`).join(''),near=k=>qs.filter(x=>!q.project||x.project===q.project).map(x=>x[k]);
+ if(f==='project')fill('p',[...lists.projects.map(p=>p.name),...qs.map(x=>x.project)]);else if(f==='task')fill('t',[...LT(q.project).map(t=>t.name),...near('task')]);else if(f==='code')fill('c',[...LP(q.project).flatMap(p=>p.codes.map(c=>c.code)),...near('code')],codeName);else if(f==='to')fill('w',[...lists.people.map(p=>p.name),...qs.map(x=>x.to)])});
 document.addEventListener('input',e=>{const t=e.target,f=t.dataset.f;
  if(t.id==='find'){find=t.value;const p=t.selectionStart;render();$('#find').focus();try{$('#find').setSelectionRange(p,p)}catch(_){}return}
- if(!f||f==='project'||f==='status')return;Q(rowOf(t))[f]=t.value;clearTimeout(wait);wait=setTimeout(save,300)});
+ if(!f||['project','task','code','to','status'].includes(f))return;Q(rowOf(t))[f]=t.value;clearTimeout(wait);wait=setTimeout(save,300)});
 document.addEventListener('change',e=>{const t=e.target,f=t.dataset.f;
- if(t.id==='scope'){scope=t.value;ticked.clear();return render()}
+ if(t.dataset.fl){const k=t.dataset.fl;F[k]=options(k)[+t.value][0];ticked.clear();render();return $(`[data-fl=${k}]`).focus()}
  if(t.id==='kall'){ticked.clear();if(t.checked)shown().forEach(q=>ticked.add(q.id));document.querySelectorAll('.qt tbody .k input').forEach(c=>c.checked=t.checked);return bar()}
  if(t.type==='checkbox'){if(t.checked)ticked.add(t.dataset.k);else ticked.delete(t.dataset.k);return bar()}
  if(t.id==='file'){const x=t.files[0];if(x)restore(x).catch(err=>{console.error(err);toast('That file is not a questions backup')}).finally(()=>t.value='');return}
  if(!f)return;const r=t.closest('tr'),q=Q(r.dataset.id);if(before)keep(before);
- if(f==='project'){const p=t.value.trim();if(p!==q.project){q.no=nextNo(p);q.project=p;r.querySelector('.no').textContent=q.no}}else q[f]=t.value;
+ const move=p=>{if(p!==q.project){q.no=nextNo(p);q.project=p}};
+ if(f==='project'){const p=t.value.trim();if(p!==q.project&&q.task&&taskOf(q.task,q.project)&&!taskOf(q.task,p))q.task=q.code='';move(p)}
+ else if(f==='task'){q.task=t.value.trim();const x=q.task&&taskOf(q.task,q.project);if(x){if(!q.project)move(lists.projects.find(p=>p.id===x.pid).name);if(x.code)q.code=x.code}}
+ else if(f==='code'||f==='to')q[f]=t.value.trim();else q[f]=t.value;
  /* writing the first answer marks the question as answered; the row stays in place until the list is next redrawn */
  if(f==='answer'&&q.status==='open'&&q.answer.trim()&&!JSON.parse(before||'[]').find(x=>x.id===q.id)?.answer.trim())q.status='answered';
- const s=r.querySelector('select');s.value=q.status;s.className=q.status==='open'?'s-todo':'s-done';before=snap();clearTimeout(wait);save();bar();if(f==='project')$('#dl-p').innerHTML=projects().map(p=>`<option value="${esc(p)}">`).join('')});
+ const s=r.querySelector('select');s.value=q.status;s.className=q.status==='open'?'s-todo':'s-done';before=snap();clearTimeout(wait);save();bar();r.querySelector('.no').textContent=q.no;for(const k of['project','task','code','to'])r.querySelector(`[data-f=${k}]`).value=q[k]});
 document.addEventListener('focusout',()=>{if(stale)setTimeout(()=>stale&&follow(),0)});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!dlg.open&&!/^(TEXTAREA|INPUT)$/.test(e.target.tagName)){e.preventDefault();A.undo()}});
 addEventListener('pagehide',()=>{clearTimeout(wait);save()});
@@ -396,7 +441,7 @@ scene();setInterval(scene,6e4);
 (async()=>{
  try{meta.backup=str(localStorage.getItem('questions.backup'),10)}catch(e){}
  try{idb=await openDb();await load();await sweep();navigator.storage?.persist?.().catch(()=>{})}catch(e){console.error(e);idb=null;warn(true)}
- render();
+ readLists();render();
 })();
 }
 </script>

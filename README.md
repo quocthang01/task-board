@@ -14,6 +14,7 @@ Open it at https://quocthang01.github.io/task-board/
 `questions.html` is a separate page for questions to engineers, each with screenshots: https://quocthang01.github.io/task-board/questions.html
 
 - Ctrl+V adds a question with the screenshot, or adds the picture to the row being edited.
+- Filters: project, task, code, engineer, date. "Sync from Task board" copies projects, tasks, codes and people from the board in the same browser, only when pressed.
 - The list goes out as a table for Outlook, an Excel file or a Word file, with the pictures inside and no link to this site.
 - Questions and pictures stay in the browser (IndexedDB), and the page is not allowed to connect to any server. It has its own backup file.
 
