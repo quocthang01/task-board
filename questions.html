@@ -207,10 +207,9 @@ const codeName=c=>{const x=lists.projects.flatMap(p=>p.codes).find(x=>x.code===c
 function sync(){
  let o;try{o=JSON.parse(localStorage.getItem(BOARD)||'null')}catch(e){}
  if(!Array.isArray(o?.projects)||!Array.isArray(o.tasks)||!Array.isArray(o.members))return toast('No Task board data in this browser. Open Task board here first.',6000);
- /* the board starts with made-up projects and people, and real ones may have been added beside them: leave out only the made-up ones */
- if(o.sample){o.projects=o.projects.filter(p=>!(/^p[12]$/.test(p.id)&&['12-storey office building','Assembly factory'].includes(p.name)));o.members=o.members.filter(m=>!/@example\.com$/.test(m.email||''));if(!o.projects.length&&!o.members.length)return toast('The Task board only holds its sample data, so there is nothing to sync yet.',6000)}
+ /* everything the board shows is copied, its sample data too: once that is cleared there, the next sync drops it here */
  o.tasks=o.tasks.filter(t=>o.projects.some(p=>p.id===t.project));
- const S=v=>str(v,300).trim(),old=lists,now={at:new Date().toISOString(),projects:o.projects.map(p=>({id:p.id,name:S(p.name),codes:(p.codes||[]).map(c=>({id:c.id,code:S(c.code),name:S(c.name)}))}))};
+ const S=v=>str(v,300).trim(),old=lists,now={at:new Date().toISOString(),sample:!!o.sample,projects:o.projects.map(p=>({id:p.id,name:S(p.name),codes:(p.codes||[]).map(c=>({id:c.id,code:S(c.code),name:S(c.name)}))}))};
  now.tasks=o.tasks.map(t=>({id:t.id,pid:t.project,name:S(t.name),code:now.projects.find(p=>p.id===t.project)?.codes.find(c=>c.id===t.bk)?.code||''}));now.people=o.members.map(m=>({id:m.id,name:S(m.name)}));
  /* a name changed on the board since the last sync changes in the questions too; anything deleted there stays in the questions */
  const next=qs.map(q=>{
@@ -222,7 +221,7 @@ function sync(){
  const ch=next.filter((q,i)=>JSON.stringify(q)!==JSON.stringify(qs[i])).length;
  try{localStorage.setItem('questions.lists',JSON.stringify(now))}catch(e){return toast('This browser could not save the lists.')}lists=now;
  if(ch)commit(()=>{qs=next});else{render();chan?.postMessage(1)}
- toast(`Synced ${pl(now.projects.length,'project')}, ${pl(now.tasks.length,'task')}, ${pl(now.projects.reduce((n,p)=>n+p.codes.length,0),'code')} and ${now.people.length} ${now.people.length===1?'person':'people'}.${ch?` ${pl(ch,'question')} updated.`:''}`,6000);
+ toast(`Synced ${pl(now.projects.length,'project')}, ${pl(now.tasks.length,'task')}, ${pl(now.projects.reduce((n,p)=>n+p.codes.length,0),'code')} and ${now.people.length} ${now.people.length===1?'person':'people'}.${ch?` ${pl(ch,'question')} updated.`:''}${o.sample?' The Task board in this browser still has its sample data.':''}`,8000);
 }
 
 /* ---- filters: each one narrows the choices of those after it ---- */
@@ -235,7 +234,7 @@ function options(k){
  if(l.some(q=>!q[k]))o.push([NONE,NO[k]]);return[['',ALL[k]],...o];
 }
 const filters=()=>KEYS.map(k=>{const o=options(k);if(!o.some(x=>x[0]===F[k]))F[k]='';return`<select data-fl="${k}" aria-label="${ALL[k]}" class="${F[k]?'set':''}">${o.map(([v,t],i)=>`<option value="${i}" ${v===F[k]?'selected':''}>${esc(t)}</option>`).join('')}</select>`}).join('<i aria-hidden="true">›</i>')+(KEYS.some(k=>F[k])?'<button class="txt" data-a="clear">Clear</button>':'');
-const synced=()=>{if(!lists.at)return'Not synced yet';const d=new Date(lists.at);return`Synced ${d.getDate()} ${MO[d.getMonth()]}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+const synced=()=>{if(!lists.at)return'Not synced yet';const d=new Date(lists.at);return`Synced ${d.getDate()} ${MO[d.getMonth()]}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}: ${pl(lists.projects.length,'project')}, ${pl(lists.tasks.length,'task')}${lists.sample?' (with sample data)':''}`};
 const inScope=()=>under(KEYS.length),hit=q=>!find||[q.text,q.loc,q.to,q.answer,q.project,q.task,q.code].join(' ').toLowerCase().includes(find.trim().toLowerCase());
 const shown=()=>inScope().filter(q=>(tab==='all'||q.status===tab)&&hit(q)).sort((a,b)=>b.at-a.at);
 const nextNo=p=>Math.max(0,...qs.filter(q=>q.project===p).map(q=>q.no))+1;
