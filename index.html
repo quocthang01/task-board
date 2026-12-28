@@ -99,6 +99,11 @@ main{padding-block:32px 64px}section{display:grid;gap:26px}
 .x.sm{padding:0}.x.sm .lb{position:absolute;left:calc(100% + 8px);top:9px;width:160px;background:var(--bg)}
 .x.md{padding:7px 9px;font-size:13px}.x.md p{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}.x.md small{display:none}
 .now{position:absolute;top:30px;bottom:0;width:1px;background:var(--red)}
+/* computer in dark mode: the sheets are smoked glass that takes on the season colour, not solid black.
+   --bg is the same mix without the see-through, for parts that must cover what is under them */
+@media screen and (prefers-color-scheme:dark){.on.on.on{--base:#1c2028;--bg:color-mix(in srgb,var(--base) 78%,var(--hb));--card:color-mix(in srgb,#fff 6%,var(--bg));--soft:color-mix(in srgb,#fff 11%,var(--bg));--fill:color-mix(in srgb,#fff 17%,var(--bg));--line:color-mix(in srgb,#fff 24%,var(--bg));--ink:#f4efe6;--mute:#ddd7ce;--red:#ffbcc3;--red-t:color-mix(in srgb,#e0506a 34%,var(--bg));--todo-t:color-mix(in srgb,var(--todo) 20%,var(--bg));--doing-t:color-mix(in srgb,var(--doing) 20%,var(--bg));--review-t:color-mix(in srgb,var(--review) 20%,var(--bg));--done-t:color-mix(in srgb,var(--done) 20%,var(--bg));--main:#b9cff0}
+.on:not(.bo) #v,.bo .empty{background:color-mix(in srgb,var(--base) 78%,transparent)}
+.ci{background:color-mix(in srgb,color-mix(in srgb,var(--c) 13%,var(--base)) 82%,transparent)}.c{background:#ffffff0b}.c:hover{background:#ffffff17}}
 /* tables, dialog, report */
 table{width:100%;border-collapse:collapse}th{text-align:start;color:var(--mute);font-weight:500;font-size:14px;border-bottom:1px solid var(--line);padding:8px 12px 8px 0}
 td{border-bottom:1px solid var(--fill);padding:10px 12px 10px 0}td small{display:block;color:var(--mute);font-size:13px}.nw{white-space:nowrap}
