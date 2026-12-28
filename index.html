@@ -113,15 +113,17 @@ main{padding-block:32px 64px}section{display:grid;gap:26px}
 .on:not(.bo) #v,.bo .empty{background:color-mix(in srgb,var(--base) 78%,transparent)}
 .ci{background:color-mix(in srgb,color-mix(in srgb,var(--c) 13%,var(--base)) 82%,transparent)}.c{background:#ffffff0b}.c:hover{background:#ffffff17}}
 .c>div{flex-wrap:wrap}
-/* Board in two parts, 80 to 20: the columns, and a calendar of the same tasks */
-.b2{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,1fr);gap:16px;align-items:start}#side{position:sticky;top:12px;display:grid;gap:10px;max-height:calc(100vh - 24px);overflow:auto;scrollbar-width:thin;padding:12px 12px 14px;border-radius:16px;background:var(--bg);box-shadow:0 1px 2px #0002,0 10px 28px #0000002e}
+/* Board and a calendar of the same tasks. The calendar sits in the empty margin on the right (--mg wide).
+   On a narrower screen it takes the margin there is, and the rest from the columns. */
+.b2{--cw:clamp(250px,var(--mg,40px) - 32px,340px);display:grid;grid-template-columns:minmax(0,1fr) var(--cw);gap:16px;align-items:start;margin-inline-end:calc(-1*min(var(--mg,40px) - 16px,var(--cw) + 16px))}#side{position:sticky;top:12px;display:grid;gap:10px;max-height:calc(100vh - 24px);overflow:auto;scrollbar-width:thin;padding:12px 12px 14px;border-radius:16px;background:var(--bg);box-shadow:0 1px 2px #0002,0 10px 28px #0000002e}
 .sc-h{display:flex;align-items:center;justify-content:space-between}.sc-h h3{font-size:16px}.sc-h button{min-height:32px;width:32px;padding:0 0 3px;border:0;background:none;font-size:24px;line-height:1}.sc-h button:hover,.sc-d:hover{background:var(--fill)}
 .sc-w{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:5px;row-gap:2px;padding-bottom:5px}.sc-w>small{grid-row:1/span 3;text-align:center;font-size:12px;color:var(--mute)}.sc-d{grid-row:1/span 4;min-height:0;height:26px;padding:0;border:0;border-radius:9px;background:none;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}.sc-d.we,.sc-d.out{color:var(--mute);font-weight:500}.sc-d.out{opacity:.55}.sc-d.tdy{color:var(--red);font-weight:800}.sc-d.sd{background:var(--main);color:var(--onmain)}
 .sc-b{height:5px;border-radius:3px;background:var(--c);margin-inline:1px}.sc-b.cut-l{border-start-start-radius:0;border-end-start-radius:0;margin-inline-start:0}.sc-b.cut-r{border-start-end-radius:0;border-end-end-radius:0;margin-inline-end:0}.sc-b.new{outline:2px solid var(--main);outline-offset:1px;z-index:1}.sc-m{grid-row:span 2;grid-column:1/-1;font-size:11px;line-height:12px;text-align:end;color:var(--mute)}
 .sc-l{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:10px}.sc-l h4{margin:0;font:700 14px/1.3 var(--head)}.sc-l p{font-size:14px}.sc-t{min-height:0;padding:5px 9px;border:0;border-inline-start:4px solid var(--c);border-radius:8px;background:var(--t);text-align:start;font-size:14px;font-weight:650;line-height:1.3;overflow-wrap:anywhere}.sc-t:hover{background:var(--t);outline:2px solid var(--c)}.sc-t small{display:block;font-weight:500;font-size:12.5px}.sc-t.new{outline:2px solid var(--main)}
 /* while a task is being typed on the Board, the form keeps to the left and the calendar stays clear beside it */
 .cal-on dialog{right:var(--cut)}.cal-on dialog::backdrop{clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,var(--hl) 12px,var(--hr) 12px,var(--hr) var(--hb2),var(--hl) var(--hb2),var(--hl) 12px)}.cal-on #side{position:fixed;bottom:12px;align-content:start;left:var(--sl);width:var(--sw);top:12px;z-index:3;background:var(--bg)}
-@media(max-width:1000px){.b2{grid-template-columns:minmax(0,1fr)}#side{position:static;max-height:none}}
+@media(min-width:1001px){.cal-out #side{position:fixed;left:calc(100% - var(--mg) + 16px);width:clamp(250px,var(--mg) - 32px,340px)}}
+@media(max-width:1000px){.b2{grid-template-columns:minmax(0,1fr);margin:0}#side{position:static;max-height:none}}
 /* tables, dialog, report */
 table{width:100%;border-collapse:collapse}th{text-align:start;color:var(--mute);font-weight:500;font-size:14px;border-bottom:1px solid var(--line);padding:8px 12px 8px 0}
 td{border-bottom:1px solid var(--fill);padding:10px 12px 10px 0}td small{display:block;color:var(--mute);font-size:13px}.nw{white-space:nowrap}
@@ -497,6 +499,7 @@ function sideCal(focus){
  if(focus)e.querySelector(focus)?.focus({preventScroll:true});
 }
 /* the calendar keeps its place on screen, so the form can be centred in what is left */
+function calPlace(){const h=document.documentElement,m=h.clientWidth-$('#v').getBoundingClientRect().right;h.style.setProperty('--mg',m+'px');h.classList.toggle('cal-out',m>=282)}
 function calPin(){const e=$('#side'),h=document.documentElement;if(!e||innerWidth<=1000)return calFree();h.classList.remove('cal-on');const r=e.getBoundingClientRect();h.style.setProperty('--sl',r.left+'px');h.style.setProperty('--sw',r.width+'px');h.style.setProperty('--cut',((1-(r.left-14)/h.clientWidth)*100).toFixed(2)+'%');h.classList.add('cal-on');const q=e.getBoundingClientRect(),z=v=>(v/h.clientWidth*100).toFixed(2)+'%';h.style.setProperty('--hl',z(q.left));h.style.setProperty('--hr',z(q.right));h.style.setProperty('--hb2',Math.min(100,(innerHeight-12)/innerHeight*100).toFixed(2)+'%')}
 function calFree(){document.documentElement.classList.remove('cal-on')}
 const R={
@@ -530,7 +533,7 @@ let was,seen;
 function render(){
  if(scope!=='all'&&!P(scope))scope='all';if(flt.who&&!M(flt.who))flt.who='';if(flt.bk&&!scopeCodes().some(c=>c.id===flt.bk))flt.bk='';
  $('#nav').innerHTML=VIEWS.map(([k,l])=>`<button data-a="view" data-v="${k}" ${k===view?'aria-current="page"':''}>${l}</button>`).join('');$('#undo').disabled=!undo.length;$('#sample').hidden=!db.sample;
- const o=$('#tl'),pos=o&&was===view+mode+scope&&[o.scrollLeft,o.scrollTop];$('#v').innerHTML=R[view]();if(was&&seen!==view){const v=$('#v');v.classList.remove('in-tab','in-page');void v.offsetWidth;v.classList.add(seen==='board'||view==='board'?'in-tab':'in-page');scrollTo(0,0)}seen=view;scene();hover();selBar();sideCal();
+ const o=$('#tl'),pos=o&&was===view+mode+scope&&[o.scrollLeft,o.scrollTop];$('#v').innerHTML=R[view]();if(was&&seen!==view){const v=$('#v');v.classList.remove('in-tab','in-page');void v.offsetWidth;v.classList.add(seen==='board'||view==='board'?'in-tab':'in-page');scrollTo(0,0)}seen=view;scene();hover();selBar();if(view==='board')calPlace();sideCal();
  const g=$('#tl');if(g)[g.scrollLeft,g.scrollTop]=pos||[g.dataset.now-g.clientWidth/3,0];was=view+mode+scope;
 }
 
@@ -696,7 +699,7 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-bar]
 document.addEventListener('pointermove',e=>{if(!dr)return;const k=Math.round((e.clientX-dr.x)/zoom);dr.k=dr.end?Math.max(k,1-Math.round(dr.w/zoom)):k;if(Math.abs(e.clientX-dr.x)>3)dr.mv=1;if(dr.end)dr.b.style.width=dr.w+dr.k*zoom+'px';else dr.b.style.left=dr.l+dr.k*zoom+'px'});
 document.addEventListener('pointerup',()=>{if(!dr)return;const d=dr;dr=null;skip=!!d.mv;setTimeout(()=>skip=false);if(d.k){const t=Tk(d.b.dataset.bar);commit(()=>{if(!d.end)t.start=ds(dn(t.start)+d.k);t.end=ds(dn(t.end)+d.k)},`${t.name}: ${dm(dn(t.start)+(d.end?0:d.k))} to ${dm(dn(t.end)+d.k)}`)}});
 document.addEventListener('pointercancel',()=>{if(dr){dr=null;render()}});
-let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(calOn())calPin();if(view==='timeline'&&mode==='fit'&&!dlg.open&&document.activeElement?.id!=='q')render()},150)});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(view==='board')calPlace();if(calOn())calPin();if(view==='timeline'&&mode==='fit'&&!dlg.open&&document.activeElement?.id!=='q')render()},150)});
 addEventListener('storage',e=>{if(e.key===KEY&&!dlg.open)try{const o=read(KEY);if(o){db=o;undo=[];render()}}catch(_){}});
 try{const v=localStorage.getItem(KEY+'.view');if(VIEWS.some(x=>x[0]===v))view=v}catch(e){}
 save();render();
