@@ -91,7 +91,7 @@ kbd{font:inherit;font-weight:700;color:var(--ink);background:var(--card);border:
 .qt td{vertical-align:top;padding:14px 14px 14px 0}.qt .no{width:44px;font:700 17px/40px var(--head)}.qt th.no{font:inherit;font-size:14px}.wrap{max-width:1560px}.qt .pc{width:214px}.qt .pj{width:186px}.qt .wh{width:150px}.qt .st{width:122px}.qt .an{width:19%}
 .qt tbody tr:focus-within{background:color-mix(in srgb,var(--main) 7%,transparent)}
 .qt :is(textarea,input:not([type=checkbox]),select){width:100%;display:block;background:none;border-radius:9px;padding:7px 9px;min-height:40px}.qt :is(textarea,input:not([type=checkbox]),select):hover{background:color-mix(in srgb,var(--soft) 60%,var(--card))}.qt :is(textarea,input:not([type=checkbox]),select):focus{background:var(--card)}
-.qt textarea{resize:none;field-sizing:content;min-height:40px;line-height:1.45}.qt .q textarea{min-height:64px;font-weight:650}
+.qt textarea{resize:none;field-sizing:content;min-height:40px;line-height:1.45}.qt .q textarea{font-weight:650}.qt .q .vi{font-weight:500;color:var(--mute)}.qt .q .vi:focus{color:var(--ink)}.tn{font-size:13px;color:var(--mute);padding:0 9px}.tn:empty{display:none}.tn .txt{font-size:14px;color:var(--main);min-height:28px}.nr{margin:0;padding:6px 0 0 20px;display:grid;gap:6px}
 .qt .sm.sm{font-size:14px;min-height:32px;padding-block:4px;color:var(--mute)}.qt .sm:focus{color:var(--ink)}
 .qt .st select{display:inline-flex;font-weight:700;color:var(--c);width:auto}
 .ph{display:grid;gap:8px;justify-items:start}.ph>button{padding:0;border:0;background:none;min-height:0;border-radius:8px;overflow:hidden;cursor:zoom-in;box-shadow:0 0 0 1px var(--line)}.ph>button:hover{box-shadow:0 0 0 2px var(--main)}.ph img{display:block;max-width:200px;max-height:170px;background:#fff}
@@ -173,7 +173,10 @@ const ask=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no
 const openDb=()=>{const r=indexedDB.open('questions',1);r.onupgradeneeded=()=>{r.result.createObjectStore('q',{keyPath:'id'});r.result.createObjectStore('pic',{keyPath:'id'})};return ask(r)};
 const str=(v,n=20000)=>typeof v==='string'?v.slice(0,n):'';
 /* everything read in, backups included, passes through here */
-const cleanQ=(q,has)=>({id:str(q.id,80)||uid(),no:Math.max(1,Math.floor(+q.no)||1),at:+q.at||0,project:str(q.project,300),task:str(q.task,300),code:str(q.code,100),text:str(q.text),loc:str(q.loc,500),to:str(q.to,300),date:/^\d{4}-\d\d-\d\d$/.test(q.date)?q.date:'',status:Object.hasOwn(ST,q.status)?q.status:'open',answer:str(q.answer),pics:(Array.isArray(q.pics)?q.pics:[]).filter(has)});
+/* the question is kept twice: vi is the person's own Vietnamese and never leaves this page, text is the English that goes out.
+   mt is the English the browser wrote, src the Vietnamese that the English was made from or checked against */
+const isVi=s=>/[ăđơưàáãìíòóõùúý\u1ea0-\u1ef9]/i.test(String(s||'').normalize('NFC')),old1=q=>q.vi===undefined&&isVi(q.text);
+const cleanQ=(q,has)=>({id:str(q.id,80)||uid(),no:Math.max(1,Math.floor(+q.no)||1),at:+q.at||0,project:str(q.project,300),task:str(q.task,300),code:str(q.code,100),vi:str(old1(q)?q.text:q.vi),text:old1(q)?'':str(q.text),mt:str(q.mt),src:str(q.src),loc:str(q.loc,500),to:str(q.to,300),date:/^\d{4}-\d\d-\d\d$/.test(q.date)?q.date:'',status:Object.hasOwn(ST,q.status)?q.status:'open',answer:str(q.answer),pics:(Array.isArray(q.pics)?q.pics:[]).filter(has)});
 async function load(){
  const t=idb.transaction(['q','pic']),[a,b]=await Promise.all([ask(t.objectStore('q').getAll()),ask(t.objectStore('pic').getAll())]);
  pics.clear();b.forEach(p=>pics.set(p.id,p));qs=a.map(q=>cleanQ(q,i=>pics.has(i)));
@@ -196,7 +199,7 @@ let stale=false;const typing=()=>document.activeElement?.closest?.('#v textarea,
 async function follow(){if(typing()||dlg.open){stale=true;return}stale=false;await load();readLists();undo=[];render()}
 if(chan)chan.onmessage=follow;
 
-const Q=id=>qs.find(q=>q.id===id),filled=q=>q.text.trim()||q.pics.length;
+const Q=id=>qs.find(q=>q.id===id),filled=q=>q.text.trim()||q.vi.trim()||q.pics.length;
 const uniq=l=>[...new Set(l.map(x=>String(x||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
 
 /* ---- lists from the Task board: copied from its data in this same browser, only when Sync is pressed, and never written back ---- */
@@ -235,7 +238,7 @@ function options(k){
 }
 const filters=()=>KEYS.map(k=>{const o=options(k);if(!o.some(x=>x[0]===F[k]))F[k]='';return`<select data-fl="${k}" aria-label="${ALL[k]}" class="${F[k]?'set':''}">${o.map(([v,t],i)=>`<option value="${i}" ${v===F[k]?'selected':''}>${esc(t)}</option>`).join('')}</select>`}).join('<i aria-hidden="true">›</i>')+(KEYS.some(k=>F[k])?'<button class="txt" data-a="clear">Clear</button>':'');
 const synced=()=>{if(!lists.at)return'Not synced yet';const d=new Date(lists.at);return`Synced ${d.getDate()} ${MO[d.getMonth()]}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}: ${pl(lists.projects.length,'project')}, ${pl(lists.tasks.length,'task')}${lists.sample?' (with sample data)':''}`};
-const inScope=()=>under(KEYS.length),hit=q=>!find||[q.text,q.loc,q.to,q.answer,q.project,q.task,q.code].join(' ').toLowerCase().includes(find.trim().toLowerCase());
+const inScope=()=>under(KEYS.length),hit=q=>!find||[q.text,q.vi,q.loc,q.to,q.answer,q.project,q.task,q.code].join(' ').toLowerCase().includes(find.trim().toLowerCase());
 const shown=()=>inScope().filter(q=>(tab==='all'||q.status===tab)&&hit(q)).sort((a,b)=>b.at-a.at);
 const nextNo=p=>Math.max(0,...qs.filter(q=>q.project===p).map(q=>q.no))+1;
 
@@ -245,7 +248,7 @@ const tabs=()=>TABS.map(([k,l])=>`<button data-a="tab" data-k="${k}" aria-presse
 const cellPics=q=>`${q.pics.map(i=>`<button data-a="zoom" data-k="${esc(i)}" title="Enlarge"><img src="${pics.get(i).small}" alt="Picture for question ${q.no}"></button>`).join('')}${q.pics.length?'':'<button class="slot" data-a="slot">Click here, then Ctrl+V</button>'}`;
 const field=(n,v,ph,x='')=>`<input class="sm" data-f="${n}" value="${esc(v)}" placeholder="${ph}" aria-label="${ph}" autocomplete="off" ${x}>`;
 const row=q=>`<tr data-id="${esc(q.id)}"><td class="k"><label><input type="checkbox" data-k="${esc(q.id)}" aria-label="Select question ${q.no}" ${ticked.has(q.id)?'checked':''}></label></td><td class="no">${q.no}</td><td class="pc"><div class="ph">${cellPics(q)}</div></td>
-<td class="q"><textarea data-f="text" rows="2" placeholder="Type the question" aria-label="Question">${esc(q.text)}</textarea>${field('loc',q.loc,'Location, e.g. Level 3, grid C/5')}</td>
+<td class="q"><textarea class="vi" data-f="vi" rows="1" lang="vi" placeholder="Vietnamese, only for you" aria-label="Question in Vietnamese, not sent out">${esc(q.vi)}</textarea><textarea data-f="text" rows="1" lang="en" placeholder="English, this goes out" aria-label="Question in English">${esc(q.text)}</textarea><p class="tn">${note(q)}</p>${field('loc',q.loc,'Location, e.g. Level 3, grid C/5')}</td>
 <td class="pj">${field('project',q.project,'Project','list="dl-p"')}${field('task',q.task,'Task','list="dl-t"')}${field('code',q.code,'Code','list="dl-c"')}</td>
 <td class="wh"><input data-f="to" value="${esc(q.to)}" placeholder="Engineer" aria-label="Asked to" list="dl-w" autocomplete="off"><input class="sm" type="date" data-f="date" value="${q.date}" aria-label="Date asked"></td>
 <td class="st"><select data-f="status" class="${q.status==='open'?'s-todo':'s-done'}" aria-label="Status">${Object.entries(ST).map(([k,l])=>`<option value="${k}" ${k===q.status?'selected':''}>${l}</option>`).join('')}</select></td>
@@ -270,7 +273,7 @@ function bar(){
  const t=$('.tf');if(t)t.innerHTML=tabs();$('.fb').innerHTML=filters();$('.sy small').textContent=synced();
 }
 function addQ(ids=[]){
- const last=[...qs].sort((a,b)=>b.at-a.at)[0],v=k=>F[k]===NONE?'':F[k],p=F.project?v('project'):last?.project||'',task=v('task'),q={id:uid(),no:nextNo(p),at:Math.max(Date.now(),(last?.at||0)+1),project:p,task,code:v('code')||(task&&taskOf(task,p)?.code)||'',text:'',loc:'',to:F.to?v('to'):(last?.project===p&&last.to)||'',date:today(),status:'open',answer:'',pics:ids};
+ const last=[...qs].sort((a,b)=>b.at-a.at)[0],v=k=>F[k]===NONE?'':F[k],p=F.project?v('project'):last?.project||'',task=v('task'),q={id:uid(),no:nextNo(p),at:Math.max(Date.now(),(last?.at||0)+1),project:p,task,code:v('code')||(task&&taskOf(task,p)?.code)||'',vi:'',text:'',mt:'',src:'',loc:'',to:F.to?v('to'):(last?.project===p&&last.to)||'',date:today(),status:'open',answer:'',pics:ids};
  if(tab==='answered')tab='open';find='';for(const k of KEYS)if(!pass(q,k))F[k]='';commit(()=>qs.push(q));const r=$(`tr[data-id="${q.id}"]`);r.querySelector('textarea').focus();r.scrollIntoView({block:'nearest'});
 }
 
@@ -307,10 +310,44 @@ let zUrl;function zoom(b){
 }
 const dlg=$('#dlg');dlg.addEventListener('close',()=>{if(zUrl)URL.revokeObjectURL(zUrl);zUrl=null;if(stale)follow()});dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 
+/* ---- Vietnamese to English, by the translator built into the browser. It works on this computer: the text is not sent to any website ---- */
+const busyT=new Set(),behind=q=>!!q.vi.trim()&&(!q.text.trim()||q.src!==q.vi);
+const note=q=>busyT.has(q.id)?'Translating…':behind(q)?`${q.text.trim()?'The Vietnamese changed after this. ':''}<button class="txt" data-a="tr">${q.text.trim()?'Translate again':'Translate to English'}</button>`:q.vi.trim()&&q.text===q.mt?'Translated by the browser, please check it.':'';
+const showQ=q=>{const w=$(`tr[data-id="${q.id}"]`);if(!w)return;for(const k of['vi','text']){const e=w.querySelector(`[data-f=${k}]`);if(e.value!==q[k])e.value=q[k]}w.querySelector('.tn').innerHTML=note(q)};
+let engine;function getEngine(){
+ if(!('Translator'in self))return Promise.reject(Error('This browser has no built-in translator. It needs Chrome 138 or Edge 148, or newer. You can type the English yourself.'));
+ return engine??=(async()=>{const o={sourceLanguage:'vi',targetLanguage:'en'};let s;try{s=await Translator.availability(o)}catch(e){s='unavailable'}
+  if(s==='unavailable')throw Error('Vietnamese to English is not available in this browser, or it is switched off on this computer. You can type the English yourself.');
+  if(s!=='available')toast('Getting the language pack ready. This happens only once.',6e4);
+  try{return await Translator.create({...o,monitor(m){m.addEventListener('downloadprogress',e=>{if(e.loaded<1)toast(`Downloading the language pack: ${Math.round(e.loaded*100)}%`,6e4)})}})}
+  catch(e){console.error(e);throw Error('The browser could not download the language pack. Your network may block it. You can type the English yourself.')}
+  finally{if(s!=='available')$('#toast').hidden=true}})().catch(e=>{engine=null;throw e});
+}
+/* line by line, so lists keep their shape */
+async function toEn(t){const e=await getEngine(),out=[];for(const l of t.split('\n'))out.push(l.trim()?(await e.translate(l)).trim():'');return out.join('\n')}
+let told=false;async function translate(id,loud=true){
+ const q=Q(id);if(!q||!q.vi.trim()||busyT.has(id))return false;const vi=q.vi,was=q.text;busyT.add(id);showQ(q);let en,bad;
+ try{en=await toEn(vi)}catch(e){console.error(e);bad=e}busyT.delete(id);const now=Q(id);if(!now)return false;
+ /* leave it alone if either box was edited meanwhile */
+ if(!bad&&now.vi===vi&&now.text===was){now.text=now.mt=en;now.src=vi;save()}showQ(now);bar();
+ if(bad){if(loud||!told)toast(bad.message,9000);told=true}
+ else if(now.vi!==vi&&(!now.text.trim()||now.text===now.mt))return translate(id,loud);
+ return!bad;
+}
+/* nothing goes out in Vietnamese: questions whose English is missing or out of date stop here first, and Vietnamese letters elsewhere are pointed out */
+let out=null,going=null;
+function gate(f){
+ const l=chosen(),A1=l.filter(behind),B1=l.filter(q=>!behind(q)&&[q.text,q.loc,q.answer].some(isVi));if(!A1.length&&!B1.length)return f();
+ const bad=[...A1,...B1],rest=l.filter(q=>!bad.includes(q)),nm=q=>`${q.project?esc(q.project)+', ':''}No. ${q.no}`,why=q=>A1.includes(q)?(q.text.trim()?'the Vietnamese changed after it was translated':'no English yet'):'Vietnamese letters in the '+[['text','English question'],['loc','location'],['answer','answer']].filter(([k])=>isVi(q[k])).map(x=>x[1]).join(' and ');
+ going={f,rest,all:l,tr:A1.map(q=>q.id)};dlg.className='';
+ dlg.innerHTML=`<div class="dh"><h3>Not ready in English</h3><button type="button" class="x0" data-a="close" aria-label="Close">×</button></div><ul class="nr">${bad.map(q=>`<li><b>${nm(q)}</b>: ${why(q)}</li>`).join('')}</ul><div class="acts"><button data-a="close">Cancel</button>${A1.length?(rest.length?`<button data-a="go-rest">Leave ${bad.length===1?'it':'them'} out</button>`:'')+`<button class="main" data-a="go-tr">Translate ${A1.length}</button>`:'<button class="main" data-a="go-all">Send out anyway</button>'}</div>`;dlg.showModal();
+}
+const send=l=>{const f=going.f;dlg.close();out=l;return Promise.resolve(f()).finally(()=>out=null)};
+
 /* ---- sending out: one list of columns feeds Outlook, Excel and Word. Columns with nothing in them are left out ---- */
 function sheet(){
  /* a project, task or code that every row shares goes in the title instead of a column */
- const l=chosen(),any=k=>l.some(q=>q[k].trim()),G=['project','task','code'],same=G.filter(k=>any(k)&&new Set(l.map(q=>q[k])).size===1),col=k=>any(k)&&!same.includes(k),head=same.map(k=>k==='code'?codeName(l[0].code):l[0][k]);
+ const l=out||chosen(),any=k=>l.some(q=>q[k].trim()),G=['project','task','code'],same=G.filter(k=>any(k)&&new Set(l.map(q=>q[k])).size===1),col=k=>any(k)&&!same.includes(k),head=same.map(k=>k==='code'?codeName(l[0].code):l[0][k]);
 const cols=[['no','No.',54,q=>q.no],col('project')&&['project','Project',120,q=>q.project],col('task')&&['task','Task',130,q=>q.task],col('code')&&['code','Code',90,q=>q.code],any('loc')&&['loc','Location',130,q=>q.loc],['text','Question',270,q=>q.text],l.some(q=>q.pics.length)&&['pics','Picture',BOX[0]+16,null],any('to')&&['to','Asked to',110,q=>q.to],any('date')&&['date','Date asked',96,q=>fd(q.date)],new Set(l.map(q=>q.status)).size>1&&['status','Status',84,q=>ST[q.status]],['answer','Answer',250,q=>q.answer]].filter(Boolean).map(([k,h,w,f])=>({k,h,w,f}));
  return{l,cols,title:['Questions',head.join(', ')].filter(Boolean).join(': '),name:['Questions',...head.map(x=>x.replace(/[^\p{L}\p{N}]+/gu,'-').slice(0,40)),today()].join('-')};
 }
@@ -385,14 +422,15 @@ const busy=f=>async b=>{b.disabled=true;try{await f()}catch(e){console.error(e);
 const A={sync,clear:()=>{KEYS.forEach(k=>F[k]='');ticked.clear();render()},add:()=>addQ(),undo:()=>{if(!undo.length)return;qs=JSON.parse(undo.pop());save();render();toast('Undone')},tab:b=>{tab=b.dataset.k;ticked.clear();render();$(`.tf [data-k=${tab}]`).focus()},slot:()=>toast('Now press Ctrl+V to paste the screenshot here'),zoom,close:()=>dlg.close(),
  unpic:b=>{dlg.close();commit(()=>{const q=Q(b.dataset.id);q.pics=q.pics.filter(i=>i!==b.dataset.k)},'Picture deleted. Undo brings it back.')},
  none:()=>{ticked.clear();document.querySelectorAll('.k input').forEach(c=>c.checked=false);bar()},del:()=>{const n=ticked.size;commit(()=>{qs=qs.filter(q=>!ticked.has(q.id));ticked.clear()},`${pl(n,'question')} deleted. Undo brings ${n===1?'it':'them'} back.`)},
- copy,xlsx:busy(xlsx),docx:busy(docx),backup:busy(backup),restore:()=>$('#file').click()};
+ copy:()=>gate(copy),xlsx:b=>gate(()=>busy(xlsx)(b)),docx:b=>gate(()=>busy(docx)(b)),tr:b=>translate(rowOf(b)),'go-rest':()=>send(going.rest),'go-all':()=>send(going.all),
+ 'go-tr':async()=>{const ids=going.tr;dlg.close();keep(snap());let n=0;for(const i of ids){if(!await translate(i))break;n++}if(n===ids.length)toast(`${pl(n,'question')} translated. Read the English, then send it out.`,7000)},backup:busy(backup),restore:()=>$('#file').click()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b)});
 let before,wait;
 document.addEventListener('focusin',e=>{const f=e.target.dataset?.f;if(!f)return;before=snap();const q=Q(rowOf(e.target)),fill=(k,l,t=()=>'')=>$('#dl-'+k).innerHTML=uniq(l).map(x=>`<option value="${esc(x)}">${esc(t(x))}</option>`).join(''),near=k=>qs.filter(x=>!q.project||x.project===q.project).map(x=>x[k]);
  if(f==='project')fill('p',[...lists.projects.map(p=>p.name),...qs.map(x=>x.project)]);else if(f==='task')fill('t',[...LT(q.project).map(t=>t.name),...near('task')]);else if(f==='code')fill('c',[...LP(q.project).flatMap(p=>p.codes.map(c=>c.code)),...near('code')],codeName);else if(f==='to')fill('w',[...lists.people.map(p=>p.name),...qs.map(x=>x.to)])});
 document.addEventListener('input',e=>{const t=e.target,f=t.dataset.f;
  if(t.id==='find'){find=t.value;const p=t.selectionStart;render();$('#find').focus();try{$('#find').setSelectionRange(p,p)}catch(_){}return}
- if(!f||['project','task','code','to','status'].includes(f))return;Q(rowOf(t))[f]=t.value;clearTimeout(wait);wait=setTimeout(save,300)});
+ if(!f||['project','task','code','to','status'].includes(f))return;{const q=Q(rowOf(t));q[f]=t.value;if(f==='text')q.src=q.vi;if(f==='vi'||f==='text')t.closest('td').querySelector('.tn').innerHTML=note(q)}clearTimeout(wait);wait=setTimeout(save,300)});
 document.addEventListener('change',e=>{const t=e.target,f=t.dataset.f;
  if(t.dataset.fl){const k=t.dataset.fl;F[k]=options(k)[+t.value][0];ticked.clear();render();return $(`[data-fl=${k}]`).focus()}
  if(t.id==='kall'){ticked.clear();if(t.checked)shown().forEach(q=>ticked.add(q.id));document.querySelectorAll('.qt tbody .k input').forEach(c=>c.checked=t.checked);return bar()}
@@ -402,10 +440,12 @@ document.addEventListener('change',e=>{const t=e.target,f=t.dataset.f;
  const move=p=>{if(p!==q.project){q.no=nextNo(p);q.project=p}};
  if(f==='project'){const p=t.value.trim();if(p!==q.project&&q.task&&taskOf(q.task,q.project)&&!taskOf(q.task,p))q.task=q.code='';move(p)}
  else if(f==='task'){q.task=t.value.trim();const x=q.task&&taskOf(q.task,q.project);if(x){if(!q.project)move(lists.projects.find(p=>p.id===x.pid).name);if(x.code)q.code=x.code}}
- else if(f==='code'||f==='to')q[f]=t.value.trim();else q[f]=t.value;
+ else if(f==='code'||f==='to')q[f]=t.value.trim();
+ else if(f==='text'){q.text=t.value;q.src=q.vi;/* Vietnamese typed into the English box moves up and is translated */if(isVi(q.text)&&!q.vi.trim()){q.vi=q.text;q.text=q.src='';translate(q.id,false)}}
+ else if(f==='vi'){q.vi=t.value;if(!q.vi.trim()){if(q.text===q.mt)q.text='';q.src=q.vi}else if(behind(q)&&(!q.text.trim()||q.text===q.mt))translate(q.id,false)}else q[f]=t.value;
  /* writing the first answer marks the question as answered; the row stays in place until the list is next redrawn */
  if(f==='answer'&&q.status==='open'&&q.answer.trim()&&!JSON.parse(before||'[]').find(x=>x.id===q.id)?.answer.trim())q.status='answered';
- const s=r.querySelector('select');s.value=q.status;s.className=q.status==='open'?'s-todo':'s-done';before=snap();clearTimeout(wait);save();bar();r.querySelector('.no').textContent=q.no;for(const k of['project','task','code','to'])r.querySelector(`[data-f=${k}]`).value=q[k]});
+ const s=r.querySelector('select');s.value=q.status;s.className=q.status==='open'?'s-todo':'s-done';before=snap();clearTimeout(wait);save();bar();showQ(q);r.querySelector('.no').textContent=q.no;for(const k of['project','task','code','to'])r.querySelector(`[data-f=${k}]`).value=q[k]});
 document.addEventListener('focusout',()=>{if(stale)setTimeout(()=>stale&&follow(),0)});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!dlg.open&&!/^(TEXTAREA|INPUT)$/.test(e.target.tagName)){e.preventDefault();A.undo()}});
 addEventListener('pagehide',()=>{clearTimeout(wait);save()});
