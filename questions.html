@@ -91,7 +91,9 @@ kbd{font:inherit;font-weight:700;color:var(--ink);background:var(--card);border:
 .qt td{vertical-align:top;padding:14px 14px 14px 0}.qt .no{width:44px;font:700 17px/40px var(--head)}.qt th.no{font:inherit;font-size:14px}.wrap{max-width:1560px}.qt .pc{width:214px}.qt .pj{width:186px}.qt .wh{width:150px}.qt .st{width:122px}.qt .an{width:19%}
 .qt tbody tr:focus-within{background:color-mix(in srgb,var(--main) 7%,transparent)}
 .qt :is(textarea,input:not([type=checkbox]),select){width:100%;display:block;background:none;border-radius:9px;padding:7px 9px;min-height:40px}.qt :is(textarea,input:not([type=checkbox]),select):hover{background:color-mix(in srgb,var(--soft) 60%,var(--card))}.qt :is(textarea,input:not([type=checkbox]),select):focus{background:var(--card)}
-.qt textarea{resize:none;field-sizing:content;min-height:40px;line-height:1.45}.qt .q textarea{font-weight:650}.qt .q .vi{font-weight:500;color:var(--mute)}.qt .q .vi:focus{color:var(--ink)}.no small{display:block;font:600 12px/1.2 Nunito,sans-serif;color:var(--mute)}.smp{font-size:15px}.smp .txt{color:var(--main);margin-inline-start:6px}.tn{font-size:13px;color:var(--mute);padding:0 9px;display:flex;flex-wrap:wrap;gap:0 14px;align-items:center}.tn b{color:var(--ink)}#dlg textarea{width:100%;margin-top:12px;font-size:15px}.lk{gap:8px 18px}.lk .txt{font-size:14px;color:var(--main);background:none!important}.tn:empty{display:none}.tn .txt.txt{background:none;border:0;padding:0;font-size:14px;color:var(--main);min-height:28px}.nr{margin:0;padding:6px 0 0 20px;display:grid;gap:6px}
+.qt textarea{resize:none;field-sizing:content;min-height:40px;line-height:1.45}.qt .q textarea{font-weight:650}.qt .q .vi{font-weight:500;color:var(--mute)}.qt .q .vi:focus{color:var(--ink)}.no small{display:block;font:600 12px/1.2 Nunito,sans-serif;color:var(--mute)}.smp{font-size:15px}.smp .txt{color:var(--main);margin-inline-start:6px}.sty fieldset{border:0;margin:0;padding:0}.sty label:has(>[data-font]){display:flex;align-items:center;gap:12px}.sf{display:grid;gap:16px;padding-top:6px}.sf legend{padding:0;margin-bottom:5px;font-size:14px;color:var(--mute)}.sf label{max-width:260px}.sf [data-a=sty-t]{min-width:42px;padding:4px 0}.sf [data-a=sty-t][aria-pressed=true]{background:var(--main);color:var(--onmain)}
+.sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-inline-start:6px}.sw button{width:28px;min-height:28px;padding:0;border-radius:50%;background:var(--sw)!important;border:1px solid #fff8}.sw button[aria-pressed=true]{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--main)}.sw input[type=color]{width:42px;min-height:32px;padding:3px;border-radius:9px;cursor:pointer}
+.pv{overflow-x:auto;background:#fff;border-radius:10px;padding:14px}.pv table{width:100%}.pv td{border:1px solid #bfbfbf;padding:5px 7px;vertical-align:top}.tn{font-size:13px;color:var(--mute);padding:0 9px;display:flex;flex-wrap:wrap;gap:0 14px;align-items:center}.tn b{color:var(--ink)}#dlg textarea{width:100%;margin-top:12px;font-size:15px}.lk{gap:8px 18px}.lk .txt{font-size:14px;color:var(--main);background:none!important}.tn:empty{display:none}.tn .txt.txt{background:none;border:0;padding:0;font-size:14px;color:var(--main);min-height:28px}.nr{margin:0;padding:6px 0 0 20px;display:grid;gap:6px}
 .qt .sm.sm{font-size:14px;min-height:32px;padding-block:4px;color:var(--mute)}.qt .sm:focus{color:var(--ink)}
 .qt .st select{display:inline-flex;font-weight:700;color:var(--c);width:auto}
 .ph>div{display:grid;gap:8px;justify-items:start}.ph button{padding:0;border:0;background:none;min-height:0;border-radius:8px;overflow:hidden;cursor:zoom-in;box-shadow:0 0 0 1px var(--line)}.ph button:hover{box-shadow:0 0 0 2px var(--main)}.ph img{display:block;max-width:200px;max-height:170px;background:#fff}
@@ -198,7 +200,7 @@ function commit(fn,msg){keep(snap());fn();save();render();if(msg)toast(msg)}
 let tt;function toast(m,ms=3500){const e=$('#toast');e.textContent=m;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,ms)}
 /* a second tab with this page open follows along; it waits while something is being typed here */
 let stale=false;const typing=()=>document.activeElement?.closest?.('#v textarea,#v input,#v select');
-async function follow(){if(typing()||dlg.open){stale=true;return}stale=false;await load();readLists();loadTerms();undo=[];render()}
+async function follow(){if(typing()||dlg.open){stale=true;return}stale=false;await load();readLists();loadTerms();loadSty();undo=[];render()}
 if(chan)chan.onmessage=follow;
 
 const Q=id=>qs.find(q=>q.id===id),filled=q=>q.text.trim()||q.vi.trim()||q.pics.length;
@@ -259,7 +261,7 @@ const row=q=>`<tr data-id="${esc(q.id)}"><td class="k"><label><input type="check
 <td class="an"><textarea data-f="answer" rows="2" placeholder="Answer" aria-label="Answer">${esc(q.answer)}</textarea></td></tr>`;
 function render(){
  const fl=filters(),l=shown(),ids=new Set(l.map(q=>q.id));[...ticked].forEach(i=>ids.has(i)||ticked.delete(i));
- $('#v').innerHTML=`<div class="head"><h1>Questions</h1><div class="row"><button class="main" data-a="copy"></button><button data-a="xlsx">Excel</button><button data-a="docx">Word</button></div></div>
+ $('#v').innerHTML=`<div class="head"><h1>Questions</h1><div class="row"><button class="main" data-a="copy"></button><button data-a="xlsx">Excel</button><button data-a="docx">Word</button><button data-a="sty" class="sb" title="Font, size and colour of what goes out">Text style</button></div></div>
  <div class="tb"><div class="fb" role="group" aria-label="Filters">${fl}</div><div class="sy"><small></small><button data-a="sync" title="Copy projects, tasks, codes and people from the Task board in this browser">Sync from Task board</button></div></div>
  ${qs.length?`<div class="tb"><div class="tf" role="group" aria-label="Questions shown">${tabs()}</div><div class="row lk"><button class="txt" data-a="cp-all">Translate with Copilot</button><button class="txt" data-a="gl">Terms</button><input type="search" id="find" placeholder="Search questions" aria-label="Search questions" value="${esc(find)}"></div></div>`:''}
  ${qs.some(q=>q.sample)?'<p class="smp">The questions marked Sample, and their drawings, are made up. <button class="txt" data-a="smp-x">Remove the samples</button></p>':''}<p class="how"><span><kbd>Ctrl</kbd> <kbd>V</kbd> anywhere adds a <b>new question</b> with your screenshot.</span><span>While you are in a row, it adds the picture to <b>that question</b>.</span></p>
@@ -274,7 +276,7 @@ function render(){
 const chosen=()=>{let l=shown().filter(filled);if(!ticked.size&&l.some(q=>!q.sample))l=l.filter(q=>!q.sample);const t=l.filter(q=>ticked.has(q.id));return(ticked.size?t:l).sort((a,b)=>a.project.localeCompare(b.project)||a.no-b.no)};
 function bar(){
  const n=ticked.size,all=$('#kall');if(all){all.checked=n&&n===shown().length;all.indeterminate=n>0&&!all.checked;$('#sb').hidden=!n;$('#sb span').textContent=`${n} selected`}
- const c=chosen().length;$('[data-a=copy]').textContent=c?`Copy ${c} for Outlook`:'Copy for Outlook';document.querySelectorAll('#v .head button').forEach(b=>b.disabled=!c);
+ const c=chosen().length;$('[data-a=copy]').textContent=c?`Copy ${c} for Outlook`:'Copy for Outlook';document.querySelectorAll('#v .head button:not(.sb)').forEach(b=>b.disabled=!c);
  const t=$('.tf');if(t)t.innerHTML=tabs();$('.fb').innerHTML=filters();$('.sy small').textContent=synced();
 }
 function addQ(ids=[]){
@@ -322,7 +324,7 @@ function view(id,at){
  :`${top(`Question ${q.no}${n>1?`, Fig. ${at+1} of ${n}`:''}`)}<img src="${src(q.pics[at])}" alt="Picture for question ${q.no}" style="${(({w,h})=>`width:min(${w}px,1500px,96vw - 60px,(96vh - 160px)*${(w/h).toFixed(4)});aspect-ratio:${w}/${h}`)(pics.get(q.pics[at]))}"><div class="acts"><button class="del" data-a="unpic">Delete picture</button>${n>1?`${go(-1,'All pictures','All pictures')}${go(at-1,'‹','Previous picture',!at)}${go(at+1,'›','Next picture',at===n-1)}<button data-a="pic-mv" data-k="-1" ${at?'':'disabled'}>Move earlier</button><button data-a="pic-mv" data-k="1" ${at<n-1?'':'disabled'}>Move later</button>`:''}<button class="main" data-a="close" autofocus>Close</button></div>`;
  if(!dlg.open)dlg.showModal();else dlg.querySelector('.main').focus();
 }
-const dlg=$('#dlg');dlg.addEventListener('close',()=>{freeUrls();gal=null;if(stale)follow()});dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});dlg.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(!d||!gal||gal.at<0)return;const k=gal.at+d;if(k>=0&&k<Q(gal.id).pics.length)view(gal.id,k)});
+const dlg=$('#dlg');dlg.addEventListener('input',e=>{const t=e.target;if(t.matches('[data-font]'))draft.font=t.value;else if(t.matches('[data-sz]'))partOf(t).size=+t.value;else if(t.type==='color')partOf(t).c=t.value;else return;showSty()});dlg.addEventListener('close',()=>{freeUrls();gal=null;if(stale)follow()});dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});dlg.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(!d||!gal||gal.at<0)return;const k=gal.at+d;if(k>=0&&k<Q(gal.id).pics.length)view(gal.id,k)});
 
 /* ---- Vietnamese to English, by the translator built into the browser. It works on this computer: the text is not sent to any website ---- */
 const busyT=new Set(),behind=q=>!!q.vi.trim()&&(!q.text.trim()||q.src!==q.vi);
@@ -478,6 +480,22 @@ function gate(f){
 }
 const send=l=>{const f=going.f;dlg.close();out=l;return Promise.resolve(f()).finally(()=>out=null)};
 
+/* ---- text style of what goes out: one font, and size, bold, italic and colour for the heading row (h) and the text (t) ---- */
+const FONTS=['Calibri','Aptos','Arial','Segoe UI','Tahoma','Verdana','Cambria','Times New Roman'],SIZES=[8,9,10,11,12,13,14,16],COLORS=[['#000000','Black'],['#595959','Grey'],['#1f3864','Dark blue'],['#0070c0','Blue'],['#00703c','Green'],['#c00000','Red']];
+const STY0={font:'Calibri',h:{size:11,b:true,i:false,c:'#000000'},t:{size:11,b:false,i:false,c:'#000000'}};
+const cleanSty=o=>{const g=k=>{const x=o?.[k]||{},d=STY0[k];return{size:SIZES.includes(x.size)?x.size:d.size,b:typeof x.b==='boolean'?x.b:d.b,i:typeof x.i==='boolean'?x.i:d.i,c:/^#[0-9a-f]{6}$/i.test(x.c)?x.c.toLowerCase():d.c}};return{font:FONTS.includes(o?.font)?o.font:STY0.font,h:g('h'),t:g('t')}};
+let sty=cleanSty(null),draft=null;function loadSty(){try{sty=cleanSty(JSON.parse(localStorage.getItem('questions.style')||'null'))}catch(e){sty=cleanSty(null)}}
+const cssOf=(s,k)=>{const x=s[k];return`font-family:'${s.font}',Arial,sans-serif;font-size:${x.size}pt;font-weight:${x.b?'bold':'normal'};font-style:${x.i?'italic':'normal'};color:${x.c};`};
+const preview=()=>{const H=cssOf(draft,'h'),T=cssOf(draft,'t'),c=(s,x,b='')=>`<td style="${s}${b}">${x}</td>`,B='background:#e9edf3';return`<table><tr>${c(H,'No.',B)}${c(H,'Question',B)}${c(H,'Asked to',B)}</tr><tr>${c(T,'1')}${c(T,'Can the beam depth be reduced to 550 mm?')}${c(T,'Engineer A')}</tr></table>`};
+function styler(){
+ draft=structuredClone(sty);const part=(k,l)=>{const x=draft[k];return`<fieldset data-s="${k}"><legend>${l}</legend><div class="row"><select data-sz aria-label="Size, ${l}">${SIZES.map(n=>`<option value="${n}" ${n===x.size?'selected':''}>${n} pt</option>`).join('')}</select><button type="button" data-a="sty-t" data-k="b" aria-pressed="${x.b}" aria-label="Bold, ${l}"><b>B</b></button><button type="button" data-a="sty-t" data-k="i" aria-pressed="${x.i}" aria-label="Italic, ${l}"><i>I</i></button>
+ <span class="sw">${COLORS.map(([c,n])=>`<button type="button" data-a="sty-c" data-k="${c}" aria-pressed="${c===x.c}" title="${n}" aria-label="${n}, ${l}" style="--sw:${c}"></button>`).join('')}<input type="color" value="${x.c}" title="Another colour" aria-label="Another colour, ${l}"></span></div></fieldset>`};
+ dlg.className='sty';dlg.innerHTML=`<div class="dh"><h3>Text style for Outlook, Excel and Word</h3><button type="button" class="x0" data-a="close" aria-label="Close">×</button></div><div class="sf"><label>Font<select data-font>${FONTS.map(n=>`<option ${n===draft.font?'selected':''}>${n}</option>`).join('')}</select></label>${part('h','Heading row')}${part('t','Text')}<div class="pv" aria-label="Preview">${preview()}</div></div><div class="acts"><button class="del" data-a="sty-0">Reset</button><button data-a="close">Cancel</button><button class="main" data-a="sty-ok">Save</button></div>`;if(!dlg.open)dlg.showModal();
+}
+/* redraw only what changed, so an open colour picker or list stays open */
+function showSty(){for(const k of['h','t']){const e=dlg.querySelector(`[data-s=${k}]`),x=draft[k];e.querySelectorAll('[data-a=sty-t]').forEach(b=>b.setAttribute('aria-pressed',x[b.dataset.k]));e.querySelectorAll('[data-a=sty-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===x.c));e.querySelector('[type=color]').value=x.c;e.querySelector('[data-sz]').value=x.size}dlg.querySelector('[data-font]').value=draft.font;dlg.querySelector('.pv').innerHTML=preview()}
+const partOf=e=>draft[e.closest('[data-s]').dataset.s];
+
 /* pictures go out in the same order and squares: one across the whole column, several two in a row with Fig. numbers */
 const rowsOf2=l=>l.reduce((o,x,i)=>(i%2?o.at(-1).push(x):o.push([x]),o),[]),cellBox=(n,W,one=300,many=210)=>n>1?[Math.floor((W-12)/2),many]:[W,one];
 /* ---- sending out: one list of columns feeds Outlook, Excel and Word. Columns with nothing in them are left out ---- */
@@ -492,11 +510,11 @@ function clip(plain,html){let done=false;const put=e=>{e.preventDefault();e.stop
 /* Outlook lays a table out with Word's engine: plain attributes and inline styles only.
    The copy event is used, not navigator.clipboard, because that one also puts this page's address on the clipboard. */
 function copy(){
- const{l,cols,PW,title}=sheet(),F='font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#000000;',B='border:1px solid #bfbfbf;padding:5px 7px;vertical-align:top;text-align:left;',txt=v=>esc(v).replace(/\r?\n/g,'<br>')||'&nbsp;';
+ const{l,cols,PW,title}=sheet(),F=cssOf(sty,'t'),H=cssOf(sty,'h'),B='border:1px solid #bfbfbf;padding:5px 7px;vertical-align:top;text-align:left;',span=(s,x)=>`<span style="${s}">${x}</span>`,txt=v=>span(F,esc(v).replace(/\r?\n/g,'<br>')||'&nbsp;');
  const im=(i,n)=>{const p=pics.get(i),[w,h]=fit(p.w,p.h,...cellBox(n,PW));return`<img src="${p.small}" width="${w}" height="${h}" alt="Picture" style="width:${w}px;height:${h}px">`};
  const figs=q=>{const n=q.pics.length,w=cellBox(n,PW)[0],S='border:none;padding:0 6px 6px 0;vertical-align:top;text-align:left;';if(!n)return'&nbsp;';if(n===1)return im(q.pics[0],1);
-  return`<table border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse;border:none">${rowsOf2(q.pics.map((i,k)=>[i,k+1])).map(r=>`<tr>${r.map(([i,k])=>`<td width="${w+6}" valign="top" style="${S}${F}width:${w+6}px">${im(i,n)}<br>Fig. ${k}</td>`).join('')}${r.length<2?`<td width="${w+6}" style="${S}">&nbsp;</td>`:''}</tr>`).join('')}</table>`};
- const html=`<p style="${F}margin:0 0 8px"><b>${esc(title)}</b></p><table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;${F}"><tr>${cols.map(c=>`<th width="${c.w}" bgcolor="#e9edf3" style="${B}${F}font-weight:bold;width:${c.w}px;background:#e9edf3">${c.h}</th>`).join('')}</tr>${l.map(q=>`<tr>${cols.map(c=>`<td width="${c.w}" valign="top" style="${B}${F}width:${c.w}px">${c.k==='pics'?figs(q):txt(c.f(q))}</td>`).join('')}</tr>`).join('')}</table>`;
+  return`<table border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse;border:none">${rowsOf2(q.pics.map((i,k)=>[i,k+1])).map(r=>`<tr>${r.map(([i,k])=>`<td width="${w+6}" valign="top" style="${S}${F}width:${w+6}px">${im(i,n)}<br>${span(F,'Fig. '+k)}</td>`).join('')}${r.length<2?`<td width="${w+6}" style="${S}">&nbsp;</td>`:''}</tr>`).join('')}</table>`};
+ const html=`<p style="${H}font-weight:bold;margin:0 0 8px">${span(H+'font-weight:bold;',esc(title))}</p><table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;${F}"><tr>${cols.map(c=>`<th width="${c.w}" bgcolor="#e9edf3" style="${B}${H}width:${c.w}px;background:#e9edf3">${span(H,c.h)}</th>`).join('')}</tr>${l.map(q=>`<tr>${cols.map(c=>`<td width="${c.w}" valign="top" style="${B}${F}width:${c.w}px">${c.k==='pics'?figs(q):txt(c.f(q))}</td>`).join('')}</tr>`).join('')}</table>`;
  const cell=v=>/[\t\n"]/.test(v)?`"${v.replace(/"/g,'""')}"`:v,plain=title+'\n\n'+[cols.map(c=>c.h),...l.map(q=>cols.map(c=>c.k==='pics'?(q.pics.length?`(${pl(q.pics.length,'picture')})`:''):cell(String(c.f(q)))))].map(r=>r.join('\t')).join('\n');
  const done=clip(plain,html);
  toast(done?`${pl(l.length,'question')} copied. Press Ctrl+V in your email. If a picture is missing there, use Word instead.`:'The browser blocked copying. Use Excel or Word instead.',7000);
@@ -504,15 +522,21 @@ function copy(){
 function down(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1e4)}
 /* how many lines a text takes in a column of w pixels, for Excel, which does not grow rows to fit by itself here */
 const lines=(v,w)=>String(v).split('\n').reduce((n,x)=>n+Math.max(1,Math.ceil(x.length*7/(w-10))),0);
-async function captioned(p,n,part){const im=await createImageBitmap(p.full),t=Math.max(8,Math.round(p.w*part)),c=document.createElement('canvas');c.width=p.w;c.height=p.h+t;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#000';x.font=`${Math.round(t*.7)}px Calibri,Arial,sans-serif`;x.textBaseline='middle';x.fillText('Fig. '+n,0,t/2);x.drawImage(im,0,t);im.close();return toBlob(c,'image/png')}
+async function captioned(p,n,part){const im=await createImageBitmap(p.full),t=Math.max(8,Math.round(p.w*part)),c=document.createElement('canvas');c.width=p.w;c.height=p.h+t;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle=sty.t.c;x.font=`${sty.t.i?'italic ':''}${sty.t.b?'bold ':''}${Math.round(t*.7)}px '${sty.font}',Arial,sans-serif`;x.textBaseline='middle';x.fillText('Fig. '+n,0,t/2);x.drawImage(im,0,t);im.close();return toBlob(c,'image/png')}
+/* the pixels a column needs so that no word is split in the chosen style; whole: headings stay on one line */
+const ruler=document.createElement('canvas').getContext('2d');
+function least(c,l,whole){
+ if(c.k==='pics')return 0;const w=(k,v)=>{ruler.font=`${sty[k].i?'italic ':''}${sty[k].b?'bold ':''}${sty[k].size*4/3}px "${sty.font}",Arial,sans-serif`;return Math.max(0,...v.map(x=>ruler.measureText(x).width))};
+ return Math.ceil(Math.max(w('h',whole?[c.h]:c.h.split(' ')),Math.min(170,w('t',l.flatMap(q=>String(c.f(q)).split(/\s+/))))))+18;
+}
 async function xlsx(){
- const{l,cols,PW,title,name}=sheet(),wb=new ExcelJS.Workbook(),F=o=>({name:'Calibri',size:11,...o}),line={style:'thin',color:{argb:'FFBFBFBF'}},edge={top:line,left:line,bottom:line,right:line};
+ const{l,cols,PW,title,name}=sheet();for(const c of cols)c.w=Math.max(c.w,least(c,l,true));const wb=new ExcelJS.Workbook(),F=(k,o)=>({name:sty.font,size:sty[k].size,bold:sty[k].b,italic:sty[k].i,color:{argb:'FF'+sty[k].c.slice(1).toUpperCase()},...o}),big=sty.t.size/11,line={style:'thin',color:{argb:'FFBFBFBF'}},edge={top:line,left:line,bottom:line,right:line};
  const s=wb.addWorksheet('Questions',{pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:'3:3'},views:[{state:'frozen',ySplit:3}]});
- s.columns=cols.map(c=>({width:(c.w-5)/7}));s.addRow([title]).getCell(1).font=F({bold:true,size:15});s.addRow([]);
- s.addRow(cols.map(c=>c.h)).eachCell(c=>{c.font=F({bold:true});c.border=edge;c.alignment={vertical:'middle'};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE9EDF3'}}});
+ s.columns=cols.map(c=>({width:(c.w-5)/7}));const top=s.addRow([title]);top.height=(sty.h.size+4)*1.4;top.getCell(1).font=F('h',{bold:true,size:sty.h.size+4});s.addRow([]);
+ s.addRow(cols.map(c=>c.h)).eachCell(c=>{c.font=F('h');c.border=edge;c.alignment={vertical:'middle'};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE9EDF3'}}});s.getRow(3).height=sty.h.size*1.5;
  for(const q of l){
-  const r=s.addRow(cols.map(c=>c.k==='pics'?null:c.k==='date'?(q.date?new Date(dn(q.date)*864e5):null):c.f(q)));cols.forEach((c,i)=>{const x=r.getCell(i+1);x.font=F();x.border=edge;x.alignment={vertical:'top',horizontal:'left',wrapText:true};if(c.k==='date')x.numFmt='d mmm yyyy'});
-  let need=Math.max(...cols.map(c=>c.f?lines(c.f(q),c.w)*20+6:20)),at=6;const ci=cols.findIndex(c=>c.k==='pics');
+  const r=s.addRow(cols.map(c=>c.k==='pics'?null:c.k==='date'?(q.date?new Date(dn(q.date)*864e5):null):c.f(q)));cols.forEach((c,i)=>{const x=r.getCell(i+1);x.font=F('t');x.border=edge;x.alignment={vertical:'top',horizontal:'left',wrapText:true};if(c.k==='date')x.numFmt='d mmm yyyy'});
+  let need=Math.max(...cols.map(c=>c.f?lines(c.f(q),c.w/big)*20*big+6:20*big)),at=6;const ci=cols.findIndex(c=>c.k==='pics');
   /* Excel rows stop at 545 pixels, so many pictures in one cell shrink together to fit. The Fig. number is drawn above each picture, as a cell cannot hold text beside pictures */
   const n=q.pics.length,cap=n>1?20:0,g=rowsOf2(q.pics.map((i,j)=>{const p=pics.get(i);return[p,j+1,...fit(p.w,p.h,...cellBox(n,PW))]})),sum=g.reduce((s,r)=>s+cap+Math.max(...r.map(b=>b[3])),0),k=Math.min(1,(540-6*(g.length+1))/sum);
   for(const line of g){let x=8;for(const[p,j,w,h]of line){
@@ -533,8 +557,10 @@ function zip(files){
  return new Blob([...out,...dir,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
 }
 async function docx(){
- const{l,cols,title,name}=sheet(),X=v=>esc(String(v).replace(/[\0-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,'')),PAGE=15398,tot=cols.reduce((n,c)=>n+c.w,0),tw=c=>Math.round(c.w*PAGE/tot),media=[],rel=[];let n=0;
- const run=(v,b)=>`<w:r><w:rPr>${b?'<w:b/>':''}</w:rPr>${X(v).split(/\r?\n/).map(t=>`<w:t xml:space="preserve">${t}</w:t>`).join('<w:br/>')}</w:r>`,P=x=>`<w:p>${x}</w:p>`;
+ const{l,cols,title,name}=sheet(),X=v=>esc(String(v).replace(/[\0-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,'')),PAGE=15398,tot=cols.reduce((n,c)=>n+c.w,0),W0=cols.map(c=>Math.max(c.w*PAGE/tot,least(c,l)*15)),wide=W0.indexOf(Math.max(...W0));
+ /* the widest column gives up the room that a large text size needs */
+ W0[wide]=Math.max(3000,W0[wide]-W0.reduce((a,b)=>a+b,0)+PAGE);const all=W0.reduce((a,b)=>a+b,0),tw=c=>Math.round(W0[cols.indexOf(c)]*PAGE/all),media=[],rel=[];let n=0;
+ const rpr=(k,b=sty[k].b,z=sty[k].size)=>`<w:rPr><w:rFonts w:ascii="${sty.font}" w:hAnsi="${sty.font}" w:eastAsia="${sty.font}" w:cs="${sty.font}"/>${b?'<w:b/>':''}${sty[k].i?'<w:i/>':''}<w:color w:val="${sty[k].c.slice(1).toUpperCase()}"/><w:sz w:val="${z*2}"/></w:rPr>`,run=(v,k='t')=>`<w:r>${rpr(k)}${X(v).split(/\r?\n/).map(t=>`<w:t xml:space="preserve">${t}</w:t>`).join('<w:br/>')}</w:r>`,P=x=>`<w:p>${x}</w:p>`;
  const pic=async(i,W,H)=>{const p=pics.get(i),[w,h]=fit(p.w,p.h,W,H).map(v=>v*9525);n++;media.push([`word/media/p${n}.png`,new Uint8Array(await p.full.arrayBuffer())]);rel.push(`<Relationship Id="p${n}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/p${n}.png"/>`);
   return P(`<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${w}" cy="${h}"/><wp:docPr id="${n}" name="Picture ${n}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${n}" name="Picture ${n}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="p${n}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${w}" cy="${h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`)};
  /* W is in twips, 15 to a pixel */
@@ -548,7 +574,7 @@ async function docx(){
   ['_rels/.rels',H+`<Relationships xmlns="${PR}"><Relationship Id="r1" Type="${R}/officeDocument" Target="word/document.xml"/></Relationships>`],
   ['word/_rels/document.xml.rels',H+`<Relationships xmlns="${PR}"><Relationship Id="s1" Type="${R}/styles" Target="styles.xml"/>${rel.join('')}</Relationships>`],
   ['word/styles.xml',H+`<w:styles xmlns:w="${W}"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Calibri" w:cs="Calibri"/><w:sz w:val="22"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>`],
-  ['word/document.xml',H+`<w:document xmlns:w="${W}" xmlns:r="${R}" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body><w:p><w:pPr><w:spacing w:after="160"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="30"/></w:rPr><w:t xml:space="preserve">${X(title)}</w:t></w:r></w:p><w:tbl><w:tblPr><w:tblW w:w="${PAGE}" w:type="dxa"/><w:tblBorders>${bd}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="70" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="70" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${cols.map(c=>`<w:gridCol w:w="${tw(c)}"/>`).join('')}</w:tblGrid><w:tr><w:trPr><w:tblHeader/></w:trPr>${cols.map(c=>tc(c,P(run(c.h,true)),true)).join('')}</w:tr>${body}</w:tbl><w:p/><w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="360" w:footer="360" w:gutter="0"/></w:sectPr></w:body></w:document>`],...media]),name+'.docx');
+  ['word/document.xml',H+`<w:document xmlns:w="${W}" xmlns:r="${R}" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body><w:p><w:pPr><w:spacing w:after="160"/></w:pPr><w:r>${rpr('h',true,sty.h.size+4)}<w:t xml:space="preserve">${X(title)}</w:t></w:r></w:p><w:tbl><w:tblPr><w:tblW w:w="${PAGE}" w:type="dxa"/><w:tblBorders>${bd}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="70" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="70" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${cols.map(c=>`<w:gridCol w:w="${tw(c)}"/>`).join('')}</w:tblGrid><w:tr><w:trPr><w:tblHeader/></w:trPr>${cols.map(c=>tc(c,P(run(c.h,'h')),true)).join('')}</w:tr>${body}</w:tbl><w:p/><w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="360" w:footer="360" w:gutter="0"/></w:sectPr></w:body></w:document>`],...media]),name+'.docx');
  toast('Word file exported. Copy the table from it into your email.',6000);
 }
 
@@ -601,7 +627,7 @@ let mixing=false;async function addSamples(){
 
 /* ---- actions ---- */
 const busy=f=>async b=>{b.disabled=true;try{await f()}catch(e){console.error(e);toast('Export failed: '+e.message)}b.disabled=false};
-const A={sync,smp:busy(addSamples),'smp-x':()=>commit(()=>{qs=qs.filter(q=>!q.sample);ticked.clear()},'Samples removed'),clear:()=>{KEYS.forEach(k=>F[k]='');ticked.clear();render()},add:()=>addQ(),undo:()=>{if(!undo.length)return;qs=JSON.parse(undo.pop());save();render();toast('Undone')},tab:b=>{tab=b.dataset.k;ticked.clear();render();$(`.tf [data-k=${tab}]`).focus()},slot:()=>toast('Now press Ctrl+V to paste the screenshot here'),zoom,close:()=>dlg.close(),
+const A={sync,sty:styler,'sty-t':b=>{const x=partOf(b);x[b.dataset.k]=!x[b.dataset.k];showSty()},'sty-c':b=>{partOf(b).c=b.dataset.k;showSty()},'sty-0':()=>{draft=structuredClone(STY0);showSty()},'sty-ok':()=>{sty=cleanSty(draft);try{localStorage.setItem('questions.style',JSON.stringify(sty))}catch(e){}dlg.close();toast('Style saved. It is used for Outlook, Excel and Word.')},smp:busy(addSamples),'smp-x':()=>commit(()=>{qs=qs.filter(q=>!q.sample);ticked.clear()},'Samples removed'),clear:()=>{KEYS.forEach(k=>F[k]='');ticked.clear();render()},add:()=>addQ(),undo:()=>{if(!undo.length)return;qs=JSON.parse(undo.pop());save();render();toast('Undone')},tab:b=>{tab=b.dataset.k;ticked.clear();render();$(`.tf [data-k=${tab}]`).focus()},slot:()=>toast('Now press Ctrl+V to paste the screenshot here'),zoom,close:()=>dlg.close(),
  'pic-go':b=>view(gal.id,+b.dataset.k),
  'pic-mv':b=>{const{id,at}=gal,to=at+ +b.dataset.k;commit(()=>{const l=Q(id).pics;[l[at],l[to]]=[l[to],l[at]]});view(id,to)},
  unpic:()=>{const{id,at}=gal,k=Q(id).pics[at];commit(()=>{const q=Q(id);q.pics=q.pics.filter(i=>i!==k)},'Picture deleted. Undo brings it back.');view(id,Q(id).pics.length>1?-1:0)},
@@ -664,7 +690,7 @@ scene();setInterval(scene,6e4);
 (async()=>{
  try{meta.backup=str(localStorage.getItem('questions.backup'),10)}catch(e){}
  try{idb=await openDb();await load();await sweep();navigator.storage?.persist?.().catch(()=>{})}catch(e){console.error(e);idb=null;warn(true)}
- readLists();loadTerms();render();
+ readLists();loadTerms();loadSty();render();
  if(location.hash==='#sample'){history.replaceState(null,'',location.pathname);await addSamples()}
 })();
 }
