@@ -1,0 +1,4 @@
+# Backups hold real project data: never commit them
+Tasks-backup-*.json
+*.xlsx
+*.pdf
