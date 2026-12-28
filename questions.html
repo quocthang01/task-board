@@ -91,7 +91,7 @@ kbd{font:inherit;font-weight:700;color:var(--ink);background:var(--card);border:
 .qt td{vertical-align:top;padding:14px 14px 14px 0}.qt .no{width:44px;font:700 17px/40px var(--head)}.qt th.no{font:inherit;font-size:14px}.wrap{max-width:1560px}.qt .pc{width:214px}.qt .pj{width:186px}.qt .wh{width:150px}.qt .st{width:122px}.qt .an{width:19%}
 .qt tbody tr:focus-within{background:color-mix(in srgb,var(--main) 7%,transparent)}
 .qt :is(textarea,input:not([type=checkbox]),select){width:100%;display:block;background:none;border-radius:9px;padding:7px 9px;min-height:40px}.qt :is(textarea,input:not([type=checkbox]),select):hover{background:color-mix(in srgb,var(--soft) 60%,var(--card))}.qt :is(textarea,input:not([type=checkbox]),select):focus{background:var(--card)}
-.qt textarea{resize:none;field-sizing:content;min-height:40px;line-height:1.45}.qt .q textarea{font-weight:650}.qt .q .vi{font-weight:500;color:var(--mute)}.qt .q .vi:focus{color:var(--ink)}.tn{font-size:13px;color:var(--mute);padding:0 9px}.tn:empty{display:none}.tn .txt{font-size:14px;color:var(--main);min-height:28px}.nr{margin:0;padding:6px 0 0 20px;display:grid;gap:6px}
+.qt textarea{resize:none;field-sizing:content;min-height:40px;line-height:1.45}.qt .q textarea{font-weight:650}.qt .q .vi{font-weight:500;color:var(--mute)}.qt .q .vi:focus{color:var(--ink)}.tn{font-size:13px;color:var(--mute);padding:0 9px;display:flex;flex-wrap:wrap;gap:0 14px;align-items:center}.tn b{color:var(--ink)}#dlg textarea{width:100%;margin-top:12px;font-size:15px}.lk{gap:8px 18px}.lk .txt{font-size:14px;color:var(--main);background:none!important}.tn:empty{display:none}.tn .txt.txt{background:none;border:0;padding:0;font-size:14px;color:var(--main);min-height:28px}.nr{margin:0;padding:6px 0 0 20px;display:grid;gap:6px}
 .qt .sm.sm{font-size:14px;min-height:32px;padding-block:4px;color:var(--mute)}.qt .sm:focus{color:var(--ink)}
 .qt .st select{display:inline-flex;font-weight:700;color:var(--c);width:auto}
 .ph{display:grid;gap:8px;justify-items:start}.ph>button{padding:0;border:0;background:none;min-height:0;border-radius:8px;overflow:hidden;cursor:zoom-in;box-shadow:0 0 0 1px var(--line)}.ph>button:hover{box-shadow:0 0 0 2px var(--main)}.ph img{display:block;max-width:200px;max-height:170px;background:#fff}
@@ -196,7 +196,7 @@ function commit(fn,msg){keep(snap());fn();save();render();if(msg)toast(msg)}
 let tt;function toast(m,ms=3500){const e=$('#toast');e.textContent=m;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,ms)}
 /* a second tab with this page open follows along; it waits while something is being typed here */
 let stale=false;const typing=()=>document.activeElement?.closest?.('#v textarea,#v input,#v select');
-async function follow(){if(typing()||dlg.open){stale=true;return}stale=false;await load();readLists();undo=[];render()}
+async function follow(){if(typing()||dlg.open){stale=true;return}stale=false;await load();readLists();loadTerms();undo=[];render()}
 if(chan)chan.onmessage=follow;
 
 const Q=id=>qs.find(q=>q.id===id),filled=q=>q.text.trim()||q.vi.trim()||q.pics.length;
@@ -257,7 +257,7 @@ function render(){
  const fl=filters(),l=shown(),ids=new Set(l.map(q=>q.id));[...ticked].forEach(i=>ids.has(i)||ticked.delete(i));
  $('#v').innerHTML=`<div class="head"><h1>Questions</h1><div class="row"><button class="main" data-a="copy"></button><button data-a="xlsx">Excel</button><button data-a="docx">Word</button></div></div>
  <div class="tb"><div class="fb" role="group" aria-label="Filters">${fl}</div><div class="sy"><small></small><button data-a="sync" title="Copy projects, tasks, codes and people from the Task board in this browser">Sync from Task board</button></div></div>
- ${qs.length?`<div class="tb"><div class="tf" role="group" aria-label="Questions shown">${tabs()}</div><input type="search" id="find" placeholder="Search questions" aria-label="Search questions" value="${esc(find)}"></div>`:''}
+ ${qs.length?`<div class="tb"><div class="tf" role="group" aria-label="Questions shown">${tabs()}</div><div class="row lk"><button class="txt" data-a="cp-all">Translate with Copilot</button><button class="txt" data-a="gl">Terms</button><input type="search" id="find" placeholder="Search questions" aria-label="Search questions" value="${esc(find)}"></div></div>`:''}
  <p class="how"><span><kbd>Ctrl</kbd> <kbd>V</kbd> anywhere adds a <b>new question</b> with your screenshot.</span><span>While you are in a row, it adds the picture to <b>that question</b>.</span></p>
  ${l.length?`<table class="qt sel"><thead><tr><th class="k"><label><input type="checkbox" id="kall" aria-label="Select all"></label><div id="sb" hidden><span></span><button class="del" data-a="del">Delete</button><button data-a="none">Cancel</button></div></th><th class="no">No.</th><th>Picture</th><th>Question and location</th><th>Project, task, code</th><th>Asked to, date</th><th>Status</th><th>Answer</th></tr></thead><tbody>${l.map(row).join('')}</tbody></table>`
  :`<div class="empty"><h2>${qs.length?(find?'Nothing matches your search':tab==='answered'?'No answers yet':'No open questions here'):'No questions yet'}</h2><p>Take a screenshot with Windows + Shift + S, come back here and press Ctrl+V.</p></div>`}
@@ -293,6 +293,8 @@ async function addPics(files,id){
  const q=id&&Q(id);if(!q)return addQ(ids);
  keep(snap());q.pics.push(...ids);save();const r=$(`tr[data-id="${q.id}"]`);if(!r)return render();const f=r.querySelector('.ph').contains(document.activeElement);r.querySelector('.ph').innerHTML=cellPics(q);if(f)r.querySelector('textarea').focus();bar();
 }
+/* one paste is enough when it holds an answer for every question */
+document.addEventListener('paste',e=>{if(e.target.id==='cp')setTimeout(()=>{if($('#cp')&&answers().length===pilot.length)usePilot()},0)});
 const rowOf=e=>e?.closest?.('.k')?null:e?.closest?.('tr[data-id]')?.dataset.id;
 document.addEventListener('paste',e=>{
  const d=e.clipboardData,f=images(d.files);if(!f.length||dlg.open)return;
@@ -312,8 +314,125 @@ const dlg=$('#dlg');dlg.addEventListener('close',()=>{if(zUrl)URL.revokeObjectUR
 
 /* ---- Vietnamese to English, by the translator built into the browser. It works on this computer: the text is not sent to any website ---- */
 const busyT=new Set(),behind=q=>!!q.vi.trim()&&(!q.text.trim()||q.src!==q.vi);
-const note=q=>busyT.has(q.id)?'Translating…':behind(q)?`${q.text.trim()?'The Vietnamese changed after this. ':''}<button class="txt" data-a="tr">${q.text.trim()?'Translate again':'Translate to English'}</button>`:q.vi.trim()&&q.text===q.mt?'Translated by the browser, please check it.':'';
+const PIL='<button class="txt" data-a="cp">Use Copilot</button>';
+const note=q=>{if(busyT.has(q.id))return'Translating…';if(!q.vi.trim())return'';const has=q.text.trim();
+ if(behind(q))return`${has?'<span>The Vietnamese changed after this.</span>':''}<button class="txt" data-a="tr">${has?'Translate again':'Translate to English'}</button>${PIL}`;
+ if(q.text!==q.mt)return'';const m=missing(q.vi,q.text);return`<span>Translated by the browser, please check it.${m.length?` <b>Terms: ${m.slice(0,4).map(t=>esc(`${t.vi} = ${t.en[0]}`)).join(', ')}</b>`:''}</span>${PIL}`};
 const showQ=q=>{const w=$(`tr[data-id="${q.id}"]`);if(!w)return;for(const k of['vi','text']){const e=w.querySelector(`[data-f=${k}]`);if(e.value!==q[k])e.value=q[k]}w.querySelector('.tn').innerHTML=note(q)};
+/* the glossary: "Vietnamese = English / other accepted English", one a line. The person can edit it; this is the list it starts with */
+const TERMS0=`bản vẽ = drawing
+bản vẽ thi công = construction drawing / shop drawing
+bê tông = concrete
+bê tông cốt thép = reinforced concrete / RC
+bu lông = bolt
+bu lông neo = anchor bolt
+cao độ = level / elevation
+cao độ hoàn thiện = finished floor level / FFL
+cao độ kết cấu = structural floor level / SFL
+chi tiết = detail
+chiều dày = thickness / thick
+chống thấm = waterproofing
+cọc = pile
+cọc khoan nhồi = bored pile
+cốt thép = reinforcement / rebar
+cột = column
+cơ điện = M&E / MEP
+dầm = beam
+dầm chính = main beam / primary beam
+dầm chuyển = transfer beam
+dầm công xôn = cantilever beam
+dầm phụ = secondary beam
+đài cọc = pile cap
+độ dốc = slope / fall / gradient
+giằng móng = tie beam / ground beam
+hộp kỹ thuật = service riser / riser / shaft
+hố thang máy = lift pit
+khe co giãn = expansion joint / movement joint
+khe lún = settlement joint
+kết cấu = structural / structure
+kích thước = dimension / size
+kiến trúc = architectural / architecture / architect
+lan can = railing / handrail
+lõi thang = lift core / core
+lỗ chờ = opening / penetration / sleeve
+lỗ mở = opening
+lớp bê tông bảo vệ = concrete cover / cover
+mác bê tông = concrete grade / grade of concrete
+mái = roof
+máng cáp = cable tray
+mạch ngừng = construction joint
+mặt bằng = plan
+mặt cắt = section
+mặt đứng = elevation
+mô hình = model
+mối hàn = weld
+móng = foundation / footing
+nhịp = span
+nối chồng = lap
+ống gió = duct
+ống thoát nước = drainage pipe / drain
+ram dốc = ramp
+sàn = slab / floor
+sàn dự ứng lực = post-tensioned slab / PT slab
+sàn giật cấp = slab drop / slab step / drop in slab
+sàn phẳng = flat slab
+tải trọng = load
+tầng = level / floor / storey
+tầng điển hình = typical floor / typical storey
+tầng hầm = basement
+thang bộ = staircase / stair
+thang máy = lift
+thép chủ = main bar / main reinforcement
+thép đai = link / stirrup
+trần giả = false ceiling / suspended ceiling
+trục = grid
+tường = wall
+tường chắn = retaining wall
+tường vây = diaphragm wall
+tường xây = masonry wall / brick wall / block wall
+va chạm = clash
+vách = wall
+vách cứng = shear wall
+vách lõi = core wall
+xung đột = clash`;
+let termTxt=TERMS0,terms=[];
+const rx=(s,end=true)=>new RegExp('(?<![\\p{L}\\p{N}])'+s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+')+(end?'(?![\\p{L}\\p{N}])':''),'giu');
+const readTerms=t=>t.normalize('NFC').split('\n').map(l=>{const i=l.indexOf('='),vi=l.slice(0,i).trim(),en=l.slice(i+1).split('/').map(x=>x.trim()).filter(Boolean);return i>0&&vi&&en.length?{vi,en,at:rx(vi),ok:en.map(x=>rx(x,false))}:null}).filter(Boolean).sort((x,y)=>y.vi.length-x.vi.length);
+const setTerms=t=>{termTxt=t;terms=readTerms(t)};
+function loadTerms(){let t=null;try{t=localStorage.getItem('questions.glossary')}catch(e){}setTerms(t??TERMS0)}
+/* the longest term wins, so "secondary beam" is not also read as "beam" */
+function found(vi){let s=vi.normalize('NFC');const l=[];for(const t of terms){const n=s.replace(t.at,'\u0001');if(n!==s){l.push(t);s=n}}return l}
+const missing=(vi,en)=>found(vi).filter(t=>!t.ok.some(x=>en.search(x)>=0));
+const swap=vi=>{const w=[];let s=vi.normalize('NFC');for(const t of terms)s=s.replace(t.at,()=>`\u0001${w.push(t.en[0])-1}\u0002`);return s.replace(/\u0001(\d+)\u0002/g,(_,i)=>w[i])};
+function glossary(){dlg.className='';dlg.innerHTML=`<div class="dh"><h3>Construction terms</h3><button type="button" class="x0" data-a="close" aria-label="Close">×</button></div><p class="mu">One term a line: Vietnamese = English. After a / you can add other English words that are also right.</p><textarea id="gl" rows="14" spellcheck="false" aria-label="Terms">${esc(termTxt)}</textarea><div class="acts"><button class="del" data-a="gl-reset">Back to the starting list</button><button data-a="close">Cancel</button><button class="main" data-a="gl-save">Save</button></div>`;dlg.showModal()}
+function saveTerms(){const t=$('#gl').value,bad=t.split('\n').filter(l=>l.trim()&&!readTerms(l).length);if(bad.length)return toast(`This line needs the form Vietnamese = English: ${bad[0].slice(0,60)}`,6000);
+ try{localStorage.setItem('questions.glossary',t)}catch(e){return toast('This browser could not save the list.')}setTerms(t);dlg.close();render();toast(`${pl(terms.length,'term')} saved`)}
+
+/* ---- with the company's Copilot: the person copies a request, pastes it there, and pastes the answer back. The page itself contacts nobody ---- */
+let pilot=[];const forPilot=()=>shown().filter(q=>q.vi.trim()&&(ticked.size?ticked.has(q.id):behind(q)||q.text===q.mt)).sort((a,b)=>a.project.localeCompare(b.project)||a.no-b.no);
+function request(){
+ const l=pilot.map(Q),t=found(l.map(q=>q.vi).join('\n'));
+ return`Translate the questions below from Vietnamese into English. They are questions from a design office to engineers in Singapore about construction drawings and BIM models.
+- Use the standard terms of construction engineering in Singapore, in British English.
+- Write short, direct and polite sentences, the way an engineer writes a request for information.
+- Keep codes, grid lines, levels, dimensions, units and line breaks exactly as they are.
+- Do not answer the questions, and do not add or leave out anything.
+${t.length?`- Use these terms:\n${t.map(x=>`  ${x.vi} = ${x.en.join(' or ')}`).join('\n')}\n`:''}Reply with the translations only, in plain text. Start each one with its number, exactly like this: Q1:
+
+${l.map((q,i)=>`Q${i+1}: ${q.vi.trim()}`).join('\n\n')}`}
+function openPilot(ids){
+ pilot=ids;if(!ids.length)return toast('Write a question in Vietnamese first, or tick the ones to translate.',5000);dlg.className='';
+ dlg.innerHTML=`<div class="dh"><h3>Translate ${pl(ids.length,'question')} with Copilot</h3><button type="button" class="x0" data-a="close" aria-label="Close">×</button></div><ol class="nr"><li><button class="main" data-a="cp-copy">Copy and open Copilot</button></li><li>In Copilot, signed in with your work account, press Ctrl+V and send.</li><li>Copy its answer, come back and press Ctrl+V here:</li></ol><textarea id="cp" rows="8" aria-label="Copilot's answer" placeholder="Q1: ..."></textarea><div class="acts"><button data-a="close">Cancel</button><button class="main" data-a="cp-use">Use this English</button></div>`;dlg.showModal();
+}
+function answers(){
+ const t=$('#cp').value.replace(/\r/g,''),got=new Map(),p=t.split(/^[^\p{L}\p{N}\n]*Q(\d+)[^\p{L}\p{N}\n]*[:.)][ \t*]*/mu);for(let i=1;i<p.length;i+=2)got.set(+p[i],p[i+1].trim());if(p.length===1&&pilot.length===1)got.set(1,t.trim());
+ return pilot.map((id,i)=>[id,got.get(i+1)]).filter(([id,x])=>x&&!isVi(x));
+}
+function usePilot(){
+ const t=$('#cp').value,good=answers();if(!good.length)return toast(t.trim()?'No English found here. Paste the whole answer, with Q1: in front of each question.':'Paste the answer from Copilot first.',6000);
+ dlg.close();commit(()=>good.forEach(([id,x])=>{const q=Q(id);if(q){q.text=x;q.mt='';q.src=q.vi}}));const n=pilot.length-good.length;toast(`${pl(good.length,'question')} filled in. Read the English before you send it.${n?` ${n} had no usable answer.`:''}`,7000);
+}
+
 let engine;function getEngine(){
  if(!('Translator'in self))return Promise.reject(Error('This browser has no built-in translator. It needs Chrome 138 or Edge 148, or newer. You can type the English yourself.'));
  return engine??=(async()=>{const o={sourceLanguage:'vi',targetLanguage:'en'};let s;try{s=await Translator.availability(o)}catch(e){s='unavailable'}
@@ -324,7 +443,10 @@ let engine;function getEngine(){
   finally{if(s!=='available')$('#toast').hidden=true}})().catch(e=>{engine=null;throw e});
 }
 /* line by line, so lists keep their shape */
-async function toEn(t){const e=await getEngine(),out=[];for(const l of t.split('\n'))out.push(l.trim()?(await e.translate(l)).trim():'');return out.join('\n')}
+async function toEn(t){const e=await getEngine(),out=[];for(const l of t.split('\n')){
+  if(!l.trim()){out.push('');continue}let x=(await e.translate(l)).trim();
+  /* when a glossary term is missing, try once more with the English term already in the sentence, and keep whichever has more of them */
+  const m=missing(l,x).length;if(m){const y=(await e.translate(swap(l))).trim();if(!isVi(y)&&missing(l,y).length<m)x=y}out.push(x)}return out.join('\n')}
 let told=false;async function translate(id,loud=true){
  const q=Q(id);if(!q||!q.vi.trim()||busyT.has(id))return false;const vi=q.vi,was=q.text;busyT.add(id);showQ(q);let en,bad;
  try{en=await toEn(vi)}catch(e){console.error(e);bad=e}busyT.delete(id);const now=Q(id);if(!now)return false;
@@ -351,14 +473,15 @@ function sheet(){
 const cols=[['no','No.',54,q=>q.no],col('project')&&['project','Project',120,q=>q.project],col('task')&&['task','Task',130,q=>q.task],col('code')&&['code','Code',90,q=>q.code],any('loc')&&['loc','Location',130,q=>q.loc],['text','Question',270,q=>q.text],l.some(q=>q.pics.length)&&['pics','Picture',BOX[0]+16,null],any('to')&&['to','Asked to',110,q=>q.to],any('date')&&['date','Date asked',96,q=>fd(q.date)],new Set(l.map(q=>q.status)).size>1&&['status','Status',84,q=>ST[q.status]],['answer','Answer',250,q=>q.answer]].filter(Boolean).map(([k,h,w,f])=>({k,h,w,f}));
  return{l,cols,title:['Questions',head.join(', ')].filter(Boolean).join(': '),name:['Questions',...head.map(x=>x.replace(/[^\p{L}\p{N}]+/gu,'-').slice(0,40)),today()].join('-')};
 }
+function clip(plain,html){let done=false;const put=e=>{e.preventDefault();e.stopImmediatePropagation();if(html)e.clipboardData.setData('text/html',html);e.clipboardData.setData('text/plain',plain);done=true};
+ document.addEventListener('copy',put,true);document.execCommand('copy');document.removeEventListener('copy',put,true);return done}
 /* Outlook lays a table out with Word's engine: plain attributes and inline styles only.
    The copy event is used, not navigator.clipboard, because that one also puts this page's address on the clipboard. */
 function copy(){
  const{l,cols,title}=sheet(),F='font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#000000;',B='border:1px solid #bfbfbf;padding:5px 7px;vertical-align:top;text-align:left;',txt=v=>esc(v).replace(/\r?\n/g,'<br>')||'&nbsp;';
  const html=`<p style="${F}margin:0 0 8px"><b>${esc(title)}</b></p><table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;${F}"><tr>${cols.map(c=>`<th width="${c.w}" bgcolor="#e9edf3" style="${B}${F}font-weight:bold;width:${c.w}px;background:#e9edf3">${c.h}</th>`).join('')}</tr>${l.map(q=>`<tr>${cols.map(c=>`<td width="${c.w}" valign="top" style="${B}${F}width:${c.w}px">${c.k==='pics'?q.pics.map(i=>{const p=pics.get(i),[w,h]=fit(p.w,p.h);return`<img src="${p.small}" width="${w}" height="${h}" alt="Question ${q.no}" style="width:${w}px;height:${h}px">`}).join('<br>')||'&nbsp;':txt(c.f(q))}</td>`).join('')}</tr>`).join('')}</table>`;
  const cell=v=>/[\t\n"]/.test(v)?`"${v.replace(/"/g,'""')}"`:v,plain=title+'\n\n'+[cols.map(c=>c.h),...l.map(q=>cols.map(c=>c.k==='pics'?(q.pics.length?`(${pl(q.pics.length,'picture')})`:''):cell(String(c.f(q)))))].map(r=>r.join('\t')).join('\n');
- let done=false;const put=e=>{e.preventDefault();e.stopImmediatePropagation();e.clipboardData.setData('text/html',html);e.clipboardData.setData('text/plain',plain);done=true};
- document.addEventListener('copy',put,true);document.execCommand('copy');document.removeEventListener('copy',put,true);
+ const done=clip(plain,html);
  toast(done?`${pl(l.length,'question')} copied. Press Ctrl+V in your email. If a picture is missing there, use Word instead.`:'The browser blocked copying. Use Excel or Word instead.',7000);
 }
 function down(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1e4)}
@@ -408,12 +531,13 @@ async function docx(){
 /* ---- backup: one file with the questions and their pictures ---- */
 async function backup(){
  const ps=[];for(const i of new Set(qs.flatMap(q=>q.pics))){const p=pics.get(i);ps.push({id:p.id,w:p.w,h:p.h,small:p.small,full:await toUrl(p.full)})}
- down(new Blob([JSON.stringify({kind:'questions',v:1,qs,pics:ps})],{type:'application/json'}),`Questions-backup-${today()}.json`);meta.backup=today();try{localStorage.setItem('questions.backup',meta.backup)}catch(e){}render();toast('Backup downloaded');
+ down(new Blob([JSON.stringify({kind:'questions',v:1,qs,pics:ps,glossary:termTxt})],{type:'application/json'}),`Questions-backup-${today()}.json`);meta.backup=today();try{localStorage.setItem('questions.backup',meta.backup)}catch(e){}render();toast('Backup downloaded');
 }
 const PNG='data:image/png;base64,';
 async function restore(file){
  const o=JSON.parse(await file.text());if(o?.kind!=='questions'||!Array.isArray(o.qs)||!Array.isArray(o.pics))throw Error('not a backup');const got=new Map();
  for(const p of o.pics){if(typeof p.id!=='string'||!str(p.full,1e9).startsWith(PNG)||!/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(p.small)||!(p.w>0&&p.h>0))continue;const b=atob(p.full.slice(PNG.length)),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);got.set(p.id,{id:p.id,w:+p.w,h:+p.h,small:p.small,full:new Blob([u],{type:'image/png'})})}
+ if(str(o.glossary)&&termTxt===TERMS0){setTerms(str(o.glossary));try{localStorage.setItem('questions.glossary',termTxt)}catch(e){}}
  const l=o.qs.map(q=>cleanQ(q,i=>got.has(i)));got.forEach((p,i)=>pics.set(i,p));commit(()=>{qs=l;KEYS.forEach(k=>F[k]='');tab='all';find='';ticked.clear()},`${pl(l.length,'question')} opened. Undo returns to your earlier list.`);
 }
 
@@ -422,7 +546,7 @@ const busy=f=>async b=>{b.disabled=true;try{await f()}catch(e){console.error(e);
 const A={sync,clear:()=>{KEYS.forEach(k=>F[k]='');ticked.clear();render()},add:()=>addQ(),undo:()=>{if(!undo.length)return;qs=JSON.parse(undo.pop());save();render();toast('Undone')},tab:b=>{tab=b.dataset.k;ticked.clear();render();$(`.tf [data-k=${tab}]`).focus()},slot:()=>toast('Now press Ctrl+V to paste the screenshot here'),zoom,close:()=>dlg.close(),
  unpic:b=>{dlg.close();commit(()=>{const q=Q(b.dataset.id);q.pics=q.pics.filter(i=>i!==b.dataset.k)},'Picture deleted. Undo brings it back.')},
  none:()=>{ticked.clear();document.querySelectorAll('.k input').forEach(c=>c.checked=false);bar()},del:()=>{const n=ticked.size;commit(()=>{qs=qs.filter(q=>!ticked.has(q.id));ticked.clear()},`${pl(n,'question')} deleted. Undo brings ${n===1?'it':'them'} back.`)},
- copy:()=>gate(copy),xlsx:b=>gate(()=>busy(xlsx)(b)),docx:b=>gate(()=>busy(docx)(b)),tr:b=>translate(rowOf(b)),'go-rest':()=>send(going.rest),'go-all':()=>send(going.all),
+ copy:()=>gate(copy),xlsx:b=>gate(()=>busy(xlsx)(b)),docx:b=>gate(()=>busy(docx)(b)),tr:b=>translate(rowOf(b)),cp:b=>openPilot([rowOf(b)]),'cp-all':()=>openPilot(forPilot().map(q=>q.id)),'cp-use':usePilot,'cp-copy':()=>{const ok=clip(request());$('#cp').focus();if(!ok)return toast('The browser blocked copying.');toast('Copied. Press Ctrl+V in Copilot.',6000);/* only the address is opened: the questions travel by clipboard */open('https://m365.cloud.microsoft/chat','_blank','noopener,noreferrer')},gl:glossary,'gl-save':saveTerms,'gl-reset':()=>{$('#gl').value=TERMS0},'go-rest':()=>send(going.rest),'go-all':()=>send(going.all),
  'go-tr':async()=>{const ids=going.tr;dlg.close();keep(snap());let n=0;for(const i of ids){if(!await translate(i))break;n++}if(n===ids.length)toast(`${pl(n,'question')} translated. Read the English, then send it out.`,7000)},backup:busy(backup),restore:()=>$('#file').click()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b)});
 let before,wait;
@@ -480,7 +604,7 @@ scene();setInterval(scene,6e4);
 (async()=>{
  try{meta.backup=str(localStorage.getItem('questions.backup'),10)}catch(e){}
  try{idb=await openDb();await load();await sweep();navigator.storage?.persist?.().catch(()=>{})}catch(e){console.error(e);idb=null;warn(true)}
- readLists();render();
+ readLists();loadTerms();render();
 })();
 }
 </script>
