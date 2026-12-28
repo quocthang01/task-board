@@ -91,7 +91,7 @@ kbd{font:inherit;font-weight:700;color:var(--ink);background:var(--card);border:
 .qt td{vertical-align:top;padding:14px 14px 14px 0}.qt .no{width:44px;font:700 17px/40px var(--head)}.qt th.no{font:inherit;font-size:14px}.wrap{max-width:1560px}.qt .pc{width:214px}.qt .pj{width:186px}.qt .wh{width:150px}.qt .st{width:122px}.qt .an{width:19%}
 .qt tbody tr:focus-within{background:color-mix(in srgb,var(--main) 7%,transparent)}
 .qt :is(textarea,input:not([type=checkbox]),select){width:100%;display:block;background:none;border-radius:9px;padding:7px 9px;min-height:40px}.qt :is(textarea,input:not([type=checkbox]),select):hover{background:color-mix(in srgb,var(--soft) 60%,var(--card))}.qt :is(textarea,input:not([type=checkbox]),select):focus{background:var(--card)}
-.qt textarea{resize:none;field-sizing:content;min-height:40px;line-height:1.45}.qt .q textarea{font-weight:650}.qt .q .vi{font-weight:500;color:var(--mute)}.qt .q .vi:focus{color:var(--ink)}.tn{font-size:13px;color:var(--mute);padding:0 9px;display:flex;flex-wrap:wrap;gap:0 14px;align-items:center}.tn b{color:var(--ink)}#dlg textarea{width:100%;margin-top:12px;font-size:15px}.lk{gap:8px 18px}.lk .txt{font-size:14px;color:var(--main);background:none!important}.tn:empty{display:none}.tn .txt.txt{background:none;border:0;padding:0;font-size:14px;color:var(--main);min-height:28px}.nr{margin:0;padding:6px 0 0 20px;display:grid;gap:6px}
+.qt textarea{resize:none;field-sizing:content;min-height:40px;line-height:1.45}.qt .q textarea{font-weight:650}.qt .q .vi{font-weight:500;color:var(--mute)}.qt .q .vi:focus{color:var(--ink)}.no small{display:block;font:600 12px/1.2 Nunito,sans-serif;color:var(--mute)}.smp{font-size:15px}.smp .txt{color:var(--main);margin-inline-start:6px}.tn{font-size:13px;color:var(--mute);padding:0 9px;display:flex;flex-wrap:wrap;gap:0 14px;align-items:center}.tn b{color:var(--ink)}#dlg textarea{width:100%;margin-top:12px;font-size:15px}.lk{gap:8px 18px}.lk .txt{font-size:14px;color:var(--main);background:none!important}.tn:empty{display:none}.tn .txt.txt{background:none;border:0;padding:0;font-size:14px;color:var(--main);min-height:28px}.nr{margin:0;padding:6px 0 0 20px;display:grid;gap:6px}
 .qt .sm.sm{font-size:14px;min-height:32px;padding-block:4px;color:var(--mute)}.qt .sm:focus{color:var(--ink)}
 .qt .st select{display:inline-flex;font-weight:700;color:var(--c);width:auto}
 .ph>div{display:grid;gap:8px;justify-items:start}.ph button{padding:0;border:0;background:none;min-height:0;border-radius:8px;overflow:hidden;cursor:zoom-in;box-shadow:0 0 0 1px var(--line)}.ph button:hover{box-shadow:0 0 0 2px var(--main)}.ph img{display:block;max-width:200px;max-height:170px;background:#fff}
@@ -178,7 +178,7 @@ const str=(v,n=20000)=>typeof v==='string'?v.slice(0,n):'';
 /* the question is kept twice: vi is the person's own Vietnamese and never leaves this page, text is the English that goes out.
    mt is the English the browser wrote, src the Vietnamese that the English was made from or checked against */
 const isVi=s=>/[ăđơưàáãìíòóõùúý\u1ea0-\u1ef9]/i.test(String(s||'').normalize('NFC')),old1=q=>q.vi===undefined&&isVi(q.text);
-const cleanQ=(q,has)=>({id:str(q.id,80)||uid(),no:Math.max(1,Math.floor(+q.no)||1),at:+q.at||0,project:str(q.project,300),task:str(q.task,300),code:str(q.code,100),vi:str(old1(q)?q.text:q.vi),text:old1(q)?'':str(q.text),mt:str(q.mt),src:str(q.src),loc:str(q.loc,500),to:str(q.to,300),date:/^\d{4}-\d\d-\d\d$/.test(q.date)?q.date:'',status:Object.hasOwn(ST,q.status)?q.status:'open',answer:str(q.answer),pics:(Array.isArray(q.pics)?q.pics:[]).filter(has)});
+const cleanQ=(q,has)=>({id:str(q.id,80)||uid(),no:Math.max(1,Math.floor(+q.no)||1),at:+q.at||0,project:str(q.project,300),task:str(q.task,300),code:str(q.code,100),vi:str(old1(q)?q.text:q.vi),text:old1(q)?'':str(q.text),mt:str(q.mt),src:str(q.src),loc:str(q.loc,500),to:str(q.to,300),date:/^\d{4}-\d\d-\d\d$/.test(q.date)?q.date:'',status:Object.hasOwn(ST,q.status)?q.status:'open',answer:str(q.answer),sample:!!q.sample,pics:(Array.isArray(q.pics)?q.pics:[]).filter(has)});
 async function load(){
  const t=idb.transaction(['q','pic']),[a,b]=await Promise.all([ask(t.objectStore('q').getAll()),ask(t.objectStore('pic').getAll())]);
  pics.clear();b.forEach(p=>pics.set(p.id,p));qs=a.map(q=>cleanQ(q,i=>pics.has(i)));
@@ -251,7 +251,7 @@ const tabs=()=>TABS.map(([k,l])=>`<button data-a="tab" data-k="${k}" aria-presse
 const cellPics=q=>{const n=q.pics.length;if(!n)return'<button class="slot" data-a="slot">Click here, then Ctrl+V</button>';
  return`<div class="${n>1?'g2':''}">${q.pics.slice(0,4).map((i,k)=>`<button data-a="zoom" data-k="${esc(i)}" title="${n>1?`Open all ${n} pictures`:'Enlarge'}"><img src="${pics.get(i).small}" alt="${n>1?`Fig. ${k+1} of`:'Picture for'} question ${q.no}">${n>1?`<span>${k+1}</span>`:''}${k===3&&n>4?`<em>+${n-4}</em>`:''}</button>`).join('')}</div>`};
 const field=(n,v,ph,x='')=>`<input class="sm" data-f="${n}" value="${esc(v)}" placeholder="${ph}" aria-label="${ph}" autocomplete="off" ${x}>`;
-const row=q=>`<tr data-id="${esc(q.id)}"><td class="k"><label><input type="checkbox" data-k="${esc(q.id)}" aria-label="Select question ${q.no}" ${ticked.has(q.id)?'checked':''}></label></td><td class="no">${q.no}</td><td class="pc"><div class="ph">${cellPics(q)}</div></td>
+const row=q=>`<tr data-id="${esc(q.id)}"><td class="k"><label><input type="checkbox" data-k="${esc(q.id)}" aria-label="Select question ${q.no}" ${ticked.has(q.id)?'checked':''}></label></td><td class="no"><span>${q.no}</span>${q.sample?'<small>Sample</small>':''}</td><td class="pc"><div class="ph">${cellPics(q)}</div></td>
 <td class="q"><textarea class="vi" data-f="vi" rows="1" lang="vi" placeholder="Vietnamese, only for you" aria-label="Question in Vietnamese, not sent out">${esc(q.vi)}</textarea><textarea data-f="text" rows="1" lang="en" placeholder="English, this goes out" aria-label="Question in English">${esc(q.text)}</textarea><p class="tn">${note(q)}</p>${field('loc',q.loc,'Location, e.g. Level 3, grid C/5')}</td>
 <td class="pj">${field('project',q.project,'Project','list="dl-p"')}${field('task',q.task,'Task','list="dl-t"')}${field('code',q.code,'Code','list="dl-c"')}</td>
 <td class="wh"><input data-f="to" value="${esc(q.to)}" placeholder="Engineer" aria-label="Asked to" list="dl-w" autocomplete="off"><input class="sm" type="date" data-f="date" value="${q.date}" aria-label="Date asked"></td>
@@ -262,22 +262,23 @@ function render(){
  $('#v').innerHTML=`<div class="head"><h1>Questions</h1><div class="row"><button class="main" data-a="copy"></button><button data-a="xlsx">Excel</button><button data-a="docx">Word</button></div></div>
  <div class="tb"><div class="fb" role="group" aria-label="Filters">${fl}</div><div class="sy"><small></small><button data-a="sync" title="Copy projects, tasks, codes and people from the Task board in this browser">Sync from Task board</button></div></div>
  ${qs.length?`<div class="tb"><div class="tf" role="group" aria-label="Questions shown">${tabs()}</div><div class="row lk"><button class="txt" data-a="cp-all">Translate with Copilot</button><button class="txt" data-a="gl">Terms</button><input type="search" id="find" placeholder="Search questions" aria-label="Search questions" value="${esc(find)}"></div></div>`:''}
- <p class="how"><span><kbd>Ctrl</kbd> <kbd>V</kbd> anywhere adds a <b>new question</b> with your screenshot.</span><span>While you are in a row, it adds the picture to <b>that question</b>.</span></p>
+ ${qs.some(q=>q.sample)?'<p class="smp">The questions marked Sample, and their drawings, are made up. <button class="txt" data-a="smp-x">Remove the samples</button></p>':''}<p class="how"><span><kbd>Ctrl</kbd> <kbd>V</kbd> anywhere adds a <b>new question</b> with your screenshot.</span><span>While you are in a row, it adds the picture to <b>that question</b>.</span></p>
  ${l.length?`<table class="qt sel"><thead><tr><th class="k"><label><input type="checkbox" id="kall" aria-label="Select all"></label><div id="sb" hidden><span></span><button class="del" data-a="del">Delete</button><button data-a="none">Cancel</button></div></th><th class="no">No.</th><th>Picture</th><th>Question and location</th><th>Project, task, code</th><th>Asked to, date</th><th>Status</th><th>Answer</th></tr></thead><tbody>${l.map(row).join('')}</tbody></table>`
- :`<div class="empty"><h2>${qs.length?(find?'Nothing matches your search':tab==='answered'?'No answers yet':'No open questions here'):'No questions yet'}</h2><p>Take a screenshot with Windows + Shift + S, come back here and press Ctrl+V.</p></div>`}
- <div class="foot"><span>Kept only in this browser on this computer. Clearing browsing data deletes it. ${meta.backup?`Last backup: ${fd(meta.backup)}.`:'No backup yet.'}</span><span class="row"><button data-a="backup">Download backup</button><button data-a="restore">Open a backup</button></span></div>
+ :`<div class="empty"><h2>${qs.length?(find?'Nothing matches your search':tab==='answered'?'No answers yet':'No open questions here'):'No questions yet'}</h2><p>Take a screenshot with Windows + Shift + S, come back here and press Ctrl+V.</p>${qs.length?'':'<button data-a="smp">See sample questions</button>'}</div>`}
+ <div class="foot"><span>Kept only in this browser on this computer. Clearing browsing data deletes it. ${meta.backup?`Last backup: ${fd(meta.backup)}.`:'No backup yet.'}</span><span class="row">${qs.length&&!qs.some(q=>q.sample)?'<button data-a="smp">Add samples</button>':''}<button data-a="backup">Download backup</button><button data-a="restore">Open a backup</button></span></div>
  ${['p','t','c','w'].map(k=>`<datalist id="dl-${k}"></datalist>`).join('')}`;
  $('#undo').disabled=!undo.length;bar();
 }
 /* what goes out: the ticked rows, or every row shown when nothing is ticked */
-const chosen=()=>{const l=shown().filter(filled),t=l.filter(q=>ticked.has(q.id));return(ticked.size?t:l).sort((a,b)=>a.project.localeCompare(b.project)||a.no-b.no)};
+/* samples stay out as soon as there is a real question to send, unless they are ticked */
+const chosen=()=>{let l=shown().filter(filled);if(!ticked.size&&l.some(q=>!q.sample))l=l.filter(q=>!q.sample);const t=l.filter(q=>ticked.has(q.id));return(ticked.size?t:l).sort((a,b)=>a.project.localeCompare(b.project)||a.no-b.no)};
 function bar(){
  const n=ticked.size,all=$('#kall');if(all){all.checked=n&&n===shown().length;all.indeterminate=n>0&&!all.checked;$('#sb').hidden=!n;$('#sb span').textContent=`${n} selected`}
  const c=chosen().length;$('[data-a=copy]').textContent=c?`Copy ${c} for Outlook`:'Copy for Outlook';document.querySelectorAll('#v .head button').forEach(b=>b.disabled=!c);
  const t=$('.tf');if(t)t.innerHTML=tabs();$('.fb').innerHTML=filters();$('.sy small').textContent=synced();
 }
 function addQ(ids=[]){
- const last=[...qs].sort((a,b)=>b.at-a.at)[0],v=k=>F[k]===NONE?'':F[k],p=F.project?v('project'):last?.project||'',task=v('task'),q={id:uid(),no:nextNo(p),at:Math.max(Date.now(),(last?.at||0)+1),project:p,task,code:v('code')||(task&&taskOf(task,p)?.code)||'',vi:'',text:'',mt:'',src:'',loc:'',to:F.to?v('to'):(last?.project===p&&last.to)||'',date:today(),status:'open',answer:'',pics:ids};
+ const last=qs.filter(q=>!q.sample).sort((a,b)=>b.at-a.at)[0],v=k=>F[k]===NONE?'':F[k],p=F.project?v('project'):last?.project||'',task=v('task'),q={id:uid(),no:nextNo(p),at:Math.max(Date.now(),...qs.map(q=>q.at+1)),project:p,task,code:v('code')||(task&&taskOf(task,p)?.code)||'',vi:'',text:'',mt:'',src:'',loc:'',to:F.to?v('to'):(last?.project===p&&last.to)||'',date:today(),status:'open',answer:'',pics:ids};
  if(tab==='answered')tab='open';find='';for(const k of KEYS)if(!pass(q,k))F[k]='';commit(()=>qs.push(q));const r=$(`tr[data-id="${q.id}"]`);r.querySelector('textarea').focus();r.scrollIntoView({block:'nearest'});
 }
 
@@ -564,9 +565,43 @@ async function restore(file){
  const l=o.qs.map(q=>cleanQ(q,i=>got.has(i)));got.forEach((p,i)=>pics.set(i,p));commit(()=>{qs=l;KEYS.forEach(k=>F[k]='');tab='all';find='';ticked.clear()},`${pl(l.length,'question')} opened. Undo returns to your earlier list.`);
 }
 
+/* ---- samples: made-up questions with drawings drawn here, to see how pictures are laid out. They never replace the person's own ---- */
+const INK='#26303c',RED='#d22f2f';
+let plain=false;function board2(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);
+ const p={x,w,h,line(a,b,c,d,t=2,s=INK,dash=[]){x.strokeStyle=s;x.lineWidth=t;x.setLineDash(dash);x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke();x.setLineDash([])},
+  box(a,b,c,d,fill,t=2,s=INK){if(fill){x.fillStyle=fill;x.fillRect(a,b,c,d)}if(t){x.strokeStyle=s;x.lineWidth=t;x.strokeRect(a,b,c,d)}},
+  text(s,a,b,z=24,al='left',col=INK,wt=400){x.fillStyle=col;x.font=`${wt} ${z}px Arial,sans-serif`;x.textAlign=al;x.textBaseline='middle';x.fillText(s,a,b)},
+  dot(a,b,r,fill,t=2,s=INK){x.beginPath();x.arc(a,b,r,0,7);if(fill){x.fillStyle=fill;x.fill()}if(t){x.strokeStyle=s;x.lineWidth=t;x.stroke()}},
+  poly(l,fill,t=2){x.beginPath();l.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fillStyle=fill;x.fill();x.strokeStyle=INK;x.lineWidth=t;x.stroke()},
+  mark(a,b,rx,ry=rx,s=''){if(plain)return;x.strokeStyle=RED;x.lineWidth=6;x.beginPath();x.ellipse(a,b,rx,ry,0,0,7);x.stroke();if(s)p.text(s,a+rx+14,b-ry+4,30,'left',RED,700)},
+  dim(a,b,c,d,s){p.line(a,b,c,d,1.5);const v=a===c;for(const[i,j]of[[a,b],[c,d]])p.line(i-8,j+8,i+8,j-8,2);if(v){x.save();x.translate(a-16,(b+d)/2);x.rotate(-Math.PI/2);p.text(s,0,0,22,'center');x.restore()}else p.text(s,(a+c)/2,b-16,22,'center')},
+  level(b,s,a=20){p.line(a,b,w-20,b,1,'#7a8794',[14,8]);p.text(s,a+4,b-16,22)}};f(p);return toBlob(c,'image/png')}
+const DRAW={
+ plan:m=>board2(1200,760,p=>{const X=[150,430,710,990],Y=[170,390,610];X.forEach((x,i)=>{p.line(x,95,x,700,1.5,'#7a8794',[22,6,4,6]);p.dot(x,65,28,'#fff');p.text('ABCD'[i],x,66,26,'center',INK,700)});Y.forEach((y,i)=>{p.line(95,y,1100,y,1.5,'#7a8794',[22,6,4,6]);p.dot(62,y,28,'#fff');p.text(String(i+1),62,y+1,26,'center',INK,700)});
+  Y.forEach(y=>p.box(150,y-9,840,18,'#e6ebf1'));X.forEach(x=>p.box(x-9,170,18,440,'#e6ebf1'));p.box(719,179,262,202,'#f3f5f8');p.line(719,179,981,381,1.5);p.line(981,179,719,381,1.5);p.text('LIFT CORE',850,345,22,'center');
+  X.forEach((x,i)=>Y.forEach((y,j)=>p.box(x-20+(m==='column'&&i===2&&j===1?26:0),y-20,40,40,'#4c5866')));p.dim(150,132,430,132,'8400');p.dim(430,132,710,132,'8400');p.text('300 x 600',570,588,22,'center');p.text('300 x 600',290,368,22,'center');p.text('LEVEL 3 FRAMING PLAN',600,732,24,'center',INK,700);
+  if(m==='column'){p.mark(722,390,62,62);p.text('C/2 ?',800,440,30,'left',RED,700)}else if(m==='pit')p.mark(850,280,165,130);else p.mark(570,600,120,44,'B/3 ?')}),
+ section:()=>board2(1000,700,p=>{p.level(140,'LEVEL 4');p.level(560,'LEVEL 3');p.box(60,140,880,46,'#cfd6de');p.box(60,560,880,46,'#cfd6de');p.box(430,186,130,150,'#cfd6de');p.box(120,186,64,374,'#dfe4ea');p.box(800,186,64,374,'#dfe4ea');p.box(300,262,390,92,'#8fc1e8aa',3,'#1769aa');p.text('DUCT 900 x 400',650,382,22,'center','#1769aa');p.line(184,440,800,440,3,'#7a8794',[10,6]);p.text('CEILING',210,464,20);p.dim(400,186,400,336,'700');p.mark(495,300,104,82,'CLASH');p.text('SECTION 1-1',500,662,24,'center',INK,700)}),
+ rebar:()=>board2(720,900,p=>{p.box(190,150,300,560,'#eef1f4',4);p.x.strokeStyle='#8a4b12';p.x.lineWidth=7;p.x.strokeRect(222,182,236,496);for(const y of[200,660])for(const x of[242,308,374,438])p.dot(x,y,15,'#8a4b12',0);for(const x of[242,438])p.dot(x,430,11,'#8a4b12',0);p.line(438,200,540,120);p.text('4H25',548,116,26);p.line(458,430,540,430);p.text('H10-150',548,430,26);p.line(438,660,540,720);p.text('4H32',548,724,26);p.dim(190,770,490,770,'300');p.dim(140,150,140,710,'700');p.mark(116,430,52,86);p.text('BEAM SECTION, GRID B/3',360,850,24,'center',INK,700)}),
+ front:()=>board2(1300,620,p=>{for(let i=0;i<5;i++){const y=90+i*95;p.level(y,`LEVEL ${5-i}`);p.box(190,y,980,14,'#cfd6de');if(i<4)for(let j=0;j<9;j++)p.box(212+j*106,y+30,78,50,'#d9ecfa',1.5)}p.line(190,90,190,484,4);p.line(1170,90,1170,484,4);p.line(20,484,1280,484,5);p.mark(675,240,190,60,'OPENING ?');p.text('SOUTH ELEVATION',650,570,26,'center',INK,700)}),
+ model:()=>board2(1000,760,p=>{const I=(x,y,z)=>[500+(x-y)*.82,470+(x+y)*.42-z],bar=(x,y,z,a,b,c,t,l,r)=>{p.poly([I(x,y,z+c),I(x+a,y,z+c),I(x+a,y+b,z+c),I(x,y+b,z+c)],t);p.poly([I(x,y+b,z),I(x+a,y+b,z),I(x+a,y+b,z+c),I(x,y+b,z+c)],l);p.poly([I(x+a,y,z),I(x+a,y+b,z),I(x+a,y+b,z+c),I(x+a,y,z+c)],r)},G=['#dfe4ea','#b9c2cc','#98a4b1'];
+  bar(-230,-230,-16,460,460,16,'#eef1f4','#cfd6de','#b9c2cc');for(const[x,y]of[[-210,-210],[170,-210],[-210,170]])bar(x,y,0,40,40,230,...G);bar(-210,-210,230,420,40,46,...G);bar(-210,-170,230,40,380,46,...G);bar(-170,-20,190,400,56,44,'#a8d3f2','#6fb1e2','#4a93c9');bar(170,170,0,40,40,230,...G);bar(170,-170,230,40,340,46,...G);bar(-210,170,230,420,40,46,...G);const q=I(200,8,225);p.mark(q[0],q[1],84,70);if(!plain)p.text('CLASH',858,q[1]+20,30,'left',RED,700);p.text('3D VIEW, LEVEL 3',500,728,24,'center',INK,700)}),
+ pit:()=>board2(720,900,p=>{p.level(250,'BASEMENT 1');p.box(60,250,150,50,'#cfd6de');p.box(510,250,150,50,'#cfd6de');p.box(170,250,40,430,'#cfd6de');p.box(510,250,40,430,'#cfd6de');p.box(130,680,460,80,'#cfd6de');p.box(240,110,240,130,'#f3f5f8',3);p.line(240,110,480,240,1.5);p.line(480,110,240,240,1.5);p.text('LIFT CAR',360,90,22,'center');p.dim(360,300,360,680,'1500 ?');p.mark(345,490,66,130);p.text('LIFT PIT SECTION',360,830,24,'center',INK,700)})
+};
+const SMP=[
+ {vi:'Xin xác nhận chiều sâu hố thang máy. Các hình khác để tham khảo.',text:'Please confirm the lift pit depth (Fig. 1). The other figures are for reference.',loc:'Basement 1, grid D/2',task:'Sample basement model',answer:'Pit depth is 1500 mm below Basement 1 structural floor level.',status:'answered',d:[['pit'],['plan','pit'],['section','plain'],['front','plain'],['model','plain'],['rebar','plain']]},
+ {vi:'Kích thước dầm ở trục B/3 không khớp: Hình 1 ghi 300 x 600, Hình 3 ghi 300 x 700. Kích thước nào đúng?',text:'The beam size at grid B/3 does not match: Fig. 1 shows 300 x 600 and Fig. 3 shows 300 x 700. Which one is correct?',loc:'Level 3, grid B/3',task:'Sample framing drawings',d:[['plan','beam'],['section','plain'],['rebar'],['model','plain']]},
+ {vi:'Ống gió va chạm với dầm ở tầng 3. Có thể giảm chiều cao dầm từ 700 xuống 550 mm không?',text:'The duct clashes with the beam at Level 3 (Fig. 1 and Fig. 2). Can the beam depth be reduced from 700 mm to 550 mm?',loc:'Level 3, grid C/2',task:'Sample clash check',d:[['section'],['model']]},
+ {vi:'Cột ở trục C/2 lệch so với bản vẽ kiến trúc. Vị trí nào đúng?',text:'The column at grid C/2 does not line up with the architectural drawing. Which position is correct?',loc:'Level 3, grid C/2',task:'Sample framing drawings',d:[['plan','column']]}];
+let mixing=false;async function addSamples(){
+ if(mixing||qs.some(q=>q.sample))return;mixing=true;
+ try{const l=[],top=Math.max(Date.now(),...qs.map(q=>q.at+1));for(const[i,s]of SMP.entries()){const ids=[];for(const[k,m]of s.d){plain=m==='plain';ids.push(await takePic(await DRAW[k](m)))}const{d,...x}=s;l.push({id:uid(),no:SMP.length-i,at:top+i,project:'Sample project',code:'SP-100',mt:'',src:s.vi,to:'Sample engineer',date:today(),status:'open',answer:'',sample:true,...x,pics:ids})}
+  KEYS.forEach(k=>F[k]='');tab='all';find='';commit(()=>qs.push(...l),'Sample questions added. Tap a picture to open it.')}finally{mixing=false}
+}
+
 /* ---- actions ---- */
 const busy=f=>async b=>{b.disabled=true;try{await f()}catch(e){console.error(e);toast('Export failed: '+e.message)}b.disabled=false};
-const A={sync,clear:()=>{KEYS.forEach(k=>F[k]='');ticked.clear();render()},add:()=>addQ(),undo:()=>{if(!undo.length)return;qs=JSON.parse(undo.pop());save();render();toast('Undone')},tab:b=>{tab=b.dataset.k;ticked.clear();render();$(`.tf [data-k=${tab}]`).focus()},slot:()=>toast('Now press Ctrl+V to paste the screenshot here'),zoom,close:()=>dlg.close(),
+const A={sync,smp:busy(addSamples),'smp-x':()=>commit(()=>{qs=qs.filter(q=>!q.sample);ticked.clear()},'Samples removed'),clear:()=>{KEYS.forEach(k=>F[k]='');ticked.clear();render()},add:()=>addQ(),undo:()=>{if(!undo.length)return;qs=JSON.parse(undo.pop());save();render();toast('Undone')},tab:b=>{tab=b.dataset.k;ticked.clear();render();$(`.tf [data-k=${tab}]`).focus()},slot:()=>toast('Now press Ctrl+V to paste the screenshot here'),zoom,close:()=>dlg.close(),
  'pic-go':b=>view(gal.id,+b.dataset.k),
  'pic-mv':b=>{const{id,at}=gal,to=at+ +b.dataset.k;commit(()=>{const l=Q(id).pics;[l[at],l[to]]=[l[to],l[at]]});view(id,to)},
  unpic:()=>{const{id,at}=gal,k=Q(id).pics[at];commit(()=>{const q=Q(id);q.pics=q.pics.filter(i=>i!==k)},'Picture deleted. Undo brings it back.');view(id,Q(id).pics.length>1?-1:0)},
@@ -594,7 +629,7 @@ document.addEventListener('change',e=>{const t=e.target,f=t.dataset.f;
  else if(f==='vi'){q.vi=t.value;if(!q.vi.trim()){if(q.text===q.mt)q.text='';q.src=q.vi}else if(behind(q)&&(!q.text.trim()||q.text===q.mt))translate(q.id,false)}else q[f]=t.value;
  /* writing the first answer marks the question as answered; the row stays in place until the list is next redrawn */
  if(f==='answer'&&q.status==='open'&&q.answer.trim()&&!JSON.parse(before||'[]').find(x=>x.id===q.id)?.answer.trim())q.status='answered';
- const s=r.querySelector('select');s.value=q.status;s.className=q.status==='open'?'s-todo':'s-done';before=snap();clearTimeout(wait);save();bar();showQ(q);r.querySelector('.no').textContent=q.no;for(const k of['project','task','code','to'])r.querySelector(`[data-f=${k}]`).value=q[k]});
+ const s=r.querySelector('select');s.value=q.status;s.className=q.status==='open'?'s-todo':'s-done';before=snap();clearTimeout(wait);save();bar();showQ(q);r.querySelector('.no span').textContent=q.no;for(const k of['project','task','code','to'])r.querySelector(`[data-f=${k}]`).value=q[k]});
 document.addEventListener('focusout',()=>{if(stale)setTimeout(()=>stale&&follow(),0)});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!dlg.open&&!/^(TEXTAREA|INPUT)$/.test(e.target.tagName)){e.preventDefault();A.undo()}});
 addEventListener('pagehide',()=>{clearTimeout(wait);save()});
@@ -630,6 +665,7 @@ scene();setInterval(scene,6e4);
  try{meta.backup=str(localStorage.getItem('questions.backup'),10)}catch(e){}
  try{idb=await openDb();await load();await sweep();navigator.storage?.persist?.().catch(()=>{})}catch(e){console.error(e);idb=null;warn(true)}
  readLists();loadTerms();render();
+ if(location.hash==='#sample'){history.replaceState(null,'',location.pathname);await addSamples()}
 })();
 }
 </script>
