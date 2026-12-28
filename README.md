@@ -18,6 +18,7 @@ Open it at https://quocthang01.github.io/task-board/
 - Terms holds a construction glossary, Vietnamese = English, that the translation is checked against. "Translate with Copilot" copies a request for the company Copilot and takes its answer back by paste; the page itself contacts nobody.
 - Several pictures in one question sit in a grid, two in a row, numbered Fig. 1, Fig. 2, on the page and in every export.
 - "Add samples" shows made-up questions with drawings, marked Sample. "Remove the samples" takes only those away. The link questions.html#sample adds them on opening.
+- "Text style" sets the font, size, bold, italic and colour of the heading row and the text, for Outlook, Excel and Word alike. It is remembered in the browser.
 - Filters: project, task, code, engineer, date. "Sync from Task board" copies projects, tasks, codes and people from the board in the same browser, only when pressed.
 - The list goes out as a table for Outlook, an Excel file or a Word file, with the pictures inside and no link to this site.
 - Questions and pictures stay in the browser (IndexedDB), and the page is not allowed to connect to any server. It has its own backup file.
