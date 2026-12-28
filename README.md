@@ -16,6 +16,7 @@ Open it at https://quocthang01.github.io/task-board/
 - Ctrl+V adds a question with the screenshot, or adds the picture to the row being edited.
 - Questions can be written in Vietnamese. The translator built into the browser (Chrome 138, Edge 148 or newer) writes the English on the computer itself. Only the English goes out.
 - Terms holds a construction glossary, Vietnamese = English, that the translation is checked against. "Translate with Copilot" copies a request for the company Copilot and takes its answer back by paste; the page itself contacts nobody.
+- Several pictures in one question sit in a grid, two in a row, numbered Fig. 1, Fig. 2, on the page and in every export.
 - Filters: project, task, code, engineer, date. "Sync from Task board" copies projects, tasks, codes and people from the board in the same browser, only when pressed.
 - The list goes out as a table for Outlook, an Excel file or a Word file, with the pictures inside and no link to this site.
 - Questions and pictures stay in the browser (IndexedDB), and the page is not allowed to connect to any server. It has its own backup file.

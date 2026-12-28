@@ -94,8 +94,10 @@ kbd{font:inherit;font-weight:700;color:var(--ink);background:var(--card);border:
 .qt textarea{resize:none;field-sizing:content;min-height:40px;line-height:1.45}.qt .q textarea{font-weight:650}.qt .q .vi{font-weight:500;color:var(--mute)}.qt .q .vi:focus{color:var(--ink)}.tn{font-size:13px;color:var(--mute);padding:0 9px;display:flex;flex-wrap:wrap;gap:0 14px;align-items:center}.tn b{color:var(--ink)}#dlg textarea{width:100%;margin-top:12px;font-size:15px}.lk{gap:8px 18px}.lk .txt{font-size:14px;color:var(--main);background:none!important}.tn:empty{display:none}.tn .txt.txt{background:none;border:0;padding:0;font-size:14px;color:var(--main);min-height:28px}.nr{margin:0;padding:6px 0 0 20px;display:grid;gap:6px}
 .qt .sm.sm{font-size:14px;min-height:32px;padding-block:4px;color:var(--mute)}.qt .sm:focus{color:var(--ink)}
 .qt .st select{display:inline-flex;font-weight:700;color:var(--c);width:auto}
-.ph{display:grid;gap:8px;justify-items:start}.ph>button{padding:0;border:0;background:none;min-height:0;border-radius:8px;overflow:hidden;cursor:zoom-in;box-shadow:0 0 0 1px var(--line)}.ph>button:hover{box-shadow:0 0 0 2px var(--main)}.ph img{display:block;max-width:200px;max-height:170px;background:#fff}
+.ph>div{display:grid;gap:8px;justify-items:start}.ph button{padding:0;border:0;background:none;min-height:0;border-radius:8px;overflow:hidden;cursor:zoom-in;box-shadow:0 0 0 1px var(--line)}.ph button:hover{box-shadow:0 0 0 2px var(--main)}.ph img{display:block;max-width:200px;max-height:170px;background:#fff}
 .ph .slot{cursor:pointer;width:200px;min-height:64px;box-shadow:none;border:1px dashed var(--line);border-radius:10px;font-size:14px;color:var(--mute)}.ph .slot:hover{box-shadow:none;border-color:var(--main)}.ph .slot:focus{border-color:var(--main);color:var(--ink)}
+.ph .g2{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;justify-items:stretch;max-width:200px}.ph .g2 button{position:relative;aspect-ratio:1;background:#fff}.ph .g2 img{width:100%;height:100%;object-fit:contain}.ph .g2 span{position:absolute;inset:4px auto auto 4px;min-width:19px;border-radius:6px;background:#2b2320d9;color:#fff;font-size:12px;font-weight:700;line-height:19px}.ph .g2 em{position:absolute;inset:0;display:grid;place-items:center;background:#0008;color:#fff;font:700 20px var(--head)}
+.zoom .acts::before{display:none}#dlg.zoom.all{width:min(1280px,96vw)}.gg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.gg button{display:grid;gap:6px;padding:0;background:none;text-align:start;cursor:zoom-in;font-weight:700}#dlg.zoom .gg img{width:100%;height:clamp(150px,calc((96vh - 290px)/2),440px);max-width:none;max-height:none;object-fit:contain;box-shadow:inset 0 0 0 1px var(--line)}.gg button:hover img{outline:2px solid var(--main)}.zoom .acts .mu{margin-inline-end:auto;align-self:center;font-size:14px}
 .over{outline:2px dashed var(--main);outline-offset:-2px}
 #toast{border-radius:20px}#dlg.zoom{width:max-content;max-width:96vw;max-height:96vh;zoom:1}#dlg.zoom img{display:block;max-width:min(1500px,calc(96vw - 60px));max-height:calc(96vh - 160px);background:#fff;border-radius:8px}
 .foot{border-top:1px solid var(--line);padding-top:16px;color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between}
@@ -245,7 +247,9 @@ const nextNo=p=>Math.max(0,...qs.filter(q=>q.project===p).map(q=>q.no))+1;
 /* ---- the page ---- */
 const TABS=[['open','Open'],['answered','Answered'],['all','All']],count=k=>inScope().filter(q=>k==='all'||q.status===k).length;
 const tabs=()=>TABS.map(([k,l])=>`<button data-a="tab" data-k="${k}" aria-pressed="${k===tab}">${l}<span>${count(k)}</span></button>`).join('');
-const cellPics=q=>`${q.pics.map(i=>`<button data-a="zoom" data-k="${esc(i)}" title="Enlarge"><img src="${pics.get(i).small}" alt="Picture for question ${q.no}"></button>`).join('')}${q.pics.length?'':'<button class="slot" data-a="slot">Click here, then Ctrl+V</button>'}`;
+/* one picture fills the cell; several become numbered squares, two in a row. The table shows four at most, the opened view shows all */
+const cellPics=q=>{const n=q.pics.length;if(!n)return'<button class="slot" data-a="slot">Click here, then Ctrl+V</button>';
+ return`<div class="${n>1?'g2':''}">${q.pics.slice(0,4).map((i,k)=>`<button data-a="zoom" data-k="${esc(i)}" title="${n>1?`Open all ${n} pictures`:'Enlarge'}"><img src="${pics.get(i).small}" alt="${n>1?`Fig. ${k+1} of`:'Picture for'} question ${q.no}">${n>1?`<span>${k+1}</span>`:''}${k===3&&n>4?`<em>+${n-4}</em>`:''}</button>`).join('')}</div>`};
 const field=(n,v,ph,x='')=>`<input class="sm" data-f="${n}" value="${esc(v)}" placeholder="${ph}" aria-label="${ph}" autocomplete="off" ${x}>`;
 const row=q=>`<tr data-id="${esc(q.id)}"><td class="k"><label><input type="checkbox" data-k="${esc(q.id)}" aria-label="Select question ${q.no}" ${ticked.has(q.id)?'checked':''}></label></td><td class="no">${q.no}</td><td class="pc"><div class="ph">${cellPics(q)}</div></td>
 <td class="q"><textarea class="vi" data-f="vi" rows="1" lang="vi" placeholder="Vietnamese, only for you" aria-label="Question in Vietnamese, not sent out">${esc(q.vi)}</textarea><textarea data-f="text" rows="1" lang="en" placeholder="English, this goes out" aria-label="Question in English">${esc(q.text)}</textarea><p class="tn">${note(q)}</p>${field('loc',q.loc,'Location, e.g. Level 3, grid C/5')}</td>
@@ -297,20 +301,27 @@ async function addPics(files,id){
 document.addEventListener('paste',e=>{if(e.target.id==='cp')setTimeout(()=>{if($('#cp')&&answers().length===pilot.length)usePilot()},0)});
 const rowOf=e=>e?.closest?.('.k')?null:e?.closest?.('tr[data-id]')?.dataset.id;
 document.addEventListener('paste',e=>{
- const d=e.clipboardData,f=images(d.files);if(!f.length||dlg.open)return;
+ const d=e.clipboardData,f=images(d.files);if(!f.length||dlg.open&&!gal)return;
  /* cells copied from Excel or Word carry their text and a picture of it: inside a text box the text is what is wanted */
  if(/^(TEXTAREA|INPUT)$/.test(e.target.tagName)&&d.getData('text/plain').trim())return;
- e.preventDefault();addPics(f,rowOf(document.activeElement));
+ e.preventDefault();if(gal){const id=gal.id;return addPics(f,id).then(()=>{if(gal?.id===id)view(id,-1)})}addPics(f,rowOf(document.activeElement));
 });
 let over;const mark=r=>{if(over!==r){over?.classList.remove('over');r?.classList.add('over');over=r}};
 document.addEventListener('dragover',e=>{if(![...e.dataTransfer.types].includes('Files'))return;e.preventDefault();mark(e.target.closest?.('tr[data-id]')||$('.how'))});
 document.addEventListener('dragleave',e=>{if(!e.relatedTarget)mark(null)});
 document.addEventListener('drop',e=>{if(!e.dataTransfer.files.length)return;e.preventDefault();mark(null);if(dlg.open)return;const f=images(e.dataTransfer.files);if(f.length)addPics(f,e.target.closest?.('tr[data-id]')?.dataset.id);else toast('Only pictures can be dropped here')});
-let zUrl;function zoom(b){
- const id=rowOf(b),q=Q(id),k=b.dataset.k,p=pics.get(k);zUrl=URL.createObjectURL(p.full);dlg.className='zoom';
- dlg.innerHTML=`<div class="dh"><h3>Question ${q.no}</h3><button type="button" class="x0" data-a="close" aria-label="Close">×</button></div><img src="${zUrl}" alt="Picture for question ${q.no}"><div class="acts"><button class="del" data-a="unpic" data-id="${esc(id)}" data-k="${esc(k)}">Delete picture</button><button class="main" data-a="close" autofocus>Close</button></div>`;dlg.showModal();
+/* the opened view: all pictures of a question as a grid, or one of them large */
+let gal=null,urls=[];const freeUrls=()=>{urls.forEach(u=>URL.revokeObjectURL(u));urls=[]};
+function zoom(b){const id=rowOf(b);view(id,Q(id).pics.length>1?-1:0)}
+function view(id,at){
+ const q=Q(id),n=q.pics.length;freeUrls();if(!n)return dlg.close();gal={id,at:at=Math.min(at,n-1)};const src=i=>{const u=URL.createObjectURL(pics.get(i).full);urls.push(u);return u};
+ const top=t=>`<div class="dh"><h3>${t}</h3><button type="button" class="x0" data-a="close" aria-label="Close">×</button></div>`,go=(k,t,l,off)=>`<button data-a="pic-go" data-k="${k}" aria-label="${l}" ${off?'disabled':''}>${t}</button>`;
+ dlg.className=at<0?'zoom all':'zoom';
+ dlg.innerHTML=at<0?`${top(`Question ${q.no}, ${n} pictures`)}<div class="gg">${q.pics.map((i,k)=>`<button data-a="pic-go" data-k="${k}" title="Enlarge"><img src="${src(i)}" alt="Fig. ${k+1}"><span>Fig. ${k+1}</span></button>`).join('')}</div><div class="acts"><span class="mu">Ctrl+V adds another picture here.</span><button class="main" data-a="close" autofocus>Close</button></div>`
+ :`${top(`Question ${q.no}${n>1?`, Fig. ${at+1} of ${n}`:''}`)}<img src="${src(q.pics[at])}" alt="Picture for question ${q.no}" style="${(({w,h})=>`width:min(${w}px,1500px,96vw - 60px,(96vh - 160px)*${(w/h).toFixed(4)});aspect-ratio:${w}/${h}`)(pics.get(q.pics[at]))}"><div class="acts"><button class="del" data-a="unpic">Delete picture</button>${n>1?`${go(-1,'All pictures','All pictures')}${go(at-1,'‹','Previous picture',!at)}${go(at+1,'›','Next picture',at===n-1)}<button data-a="pic-mv" data-k="-1" ${at?'':'disabled'}>Move earlier</button><button data-a="pic-mv" data-k="1" ${at<n-1?'':'disabled'}>Move later</button>`:''}<button class="main" data-a="close" autofocus>Close</button></div>`;
+ if(!dlg.open)dlg.showModal();else dlg.querySelector('.main').focus();
 }
-const dlg=$('#dlg');dlg.addEventListener('close',()=>{if(zUrl)URL.revokeObjectURL(zUrl);zUrl=null;if(stale)follow()});dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+const dlg=$('#dlg');dlg.addEventListener('close',()=>{freeUrls();gal=null;if(stale)follow()});dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});dlg.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(!d||!gal||gal.at<0)return;const k=gal.at+d;if(k>=0&&k<Q(gal.id).pics.length)view(gal.id,k)});
 
 /* ---- Vietnamese to English, by the translator built into the browser. It works on this computer: the text is not sent to any website ---- */
 const busyT=new Set(),behind=q=>!!q.vi.trim()&&(!q.text.trim()||q.src!==q.vi);
@@ -466,20 +477,25 @@ function gate(f){
 }
 const send=l=>{const f=going.f;dlg.close();out=l;return Promise.resolve(f()).finally(()=>out=null)};
 
+/* pictures go out in the same order and squares: one across the whole column, several two in a row with Fig. numbers */
+const rowsOf2=l=>l.reduce((o,x,i)=>(i%2?o.at(-1).push(x):o.push([x]),o),[]),cellBox=(n,W,one=300,many=210)=>n>1?[Math.floor((W-12)/2),many]:[W,one];
 /* ---- sending out: one list of columns feeds Outlook, Excel and Word. Columns with nothing in them are left out ---- */
 function sheet(){
  /* a project, task or code that every row shares goes in the title instead of a column */
- const l=out||chosen(),any=k=>l.some(q=>q[k].trim()),G=['project','task','code'],same=G.filter(k=>any(k)&&new Set(l.map(q=>q[k])).size===1),col=k=>any(k)&&!same.includes(k),head=same.map(k=>k==='code'?codeName(l[0].code):l[0][k]);
-const cols=[['no','No.',54,q=>q.no],col('project')&&['project','Project',120,q=>q.project],col('task')&&['task','Task',130,q=>q.task],col('code')&&['code','Code',90,q=>q.code],any('loc')&&['loc','Location',130,q=>q.loc],['text','Question',270,q=>q.text],l.some(q=>q.pics.length)&&['pics','Picture',BOX[0]+16,null],any('to')&&['to','Asked to',110,q=>q.to],any('date')&&['date','Date asked',96,q=>fd(q.date)],new Set(l.map(q=>q.status)).size>1&&['status','Status',84,q=>ST[q.status]],['answer','Answer',250,q=>q.answer]].filter(Boolean).map(([k,h,w,f])=>({k,h,w,f}));
- return{l,cols,title:['Questions',head.join(', ')].filter(Boolean).join(': '),name:['Questions',...head.map(x=>x.replace(/[^\p{L}\p{N}]+/gu,'-').slice(0,40)),today()].join('-')};
+ const l=out||chosen(),PW=l.some(q=>q.pics.length>1)?500:BOX[0],any=k=>l.some(q=>q[k].trim()),G=['project','task','code'],same=G.filter(k=>any(k)&&new Set(l.map(q=>q[k])).size===1),col=k=>any(k)&&!same.includes(k),head=same.map(k=>k==='code'?codeName(l[0].code):l[0][k]);
+const cols=[['no','No.',54,q=>q.no],col('project')&&['project','Project',120,q=>q.project],col('task')&&['task','Task',130,q=>q.task],col('code')&&['code','Code',90,q=>q.code],any('loc')&&['loc','Location',130,q=>q.loc],['text','Question',270,q=>q.text],l.some(q=>q.pics.length)&&['pics','Picture',PW+16,null],any('to')&&['to','Asked to',110,q=>q.to],any('date')&&['date','Date asked',96,q=>fd(q.date)],new Set(l.map(q=>q.status)).size>1&&['status','Status',84,q=>ST[q.status]],['answer','Answer',250,q=>q.answer]].filter(Boolean).map(([k,h,w,f])=>({k,h,w,f}));
+ return{l,cols,PW,title:['Questions',head.join(', ')].filter(Boolean).join(': '),name:['Questions',...head.map(x=>x.replace(/[^\p{L}\p{N}]+/gu,'-').slice(0,40)),today()].join('-')};
 }
 function clip(plain,html){let done=false;const put=e=>{e.preventDefault();e.stopImmediatePropagation();if(html)e.clipboardData.setData('text/html',html);e.clipboardData.setData('text/plain',plain);done=true};
  document.addEventListener('copy',put,true);document.execCommand('copy');document.removeEventListener('copy',put,true);return done}
 /* Outlook lays a table out with Word's engine: plain attributes and inline styles only.
    The copy event is used, not navigator.clipboard, because that one also puts this page's address on the clipboard. */
 function copy(){
- const{l,cols,title}=sheet(),F='font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#000000;',B='border:1px solid #bfbfbf;padding:5px 7px;vertical-align:top;text-align:left;',txt=v=>esc(v).replace(/\r?\n/g,'<br>')||'&nbsp;';
- const html=`<p style="${F}margin:0 0 8px"><b>${esc(title)}</b></p><table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;${F}"><tr>${cols.map(c=>`<th width="${c.w}" bgcolor="#e9edf3" style="${B}${F}font-weight:bold;width:${c.w}px;background:#e9edf3">${c.h}</th>`).join('')}</tr>${l.map(q=>`<tr>${cols.map(c=>`<td width="${c.w}" valign="top" style="${B}${F}width:${c.w}px">${c.k==='pics'?q.pics.map(i=>{const p=pics.get(i),[w,h]=fit(p.w,p.h);return`<img src="${p.small}" width="${w}" height="${h}" alt="Question ${q.no}" style="width:${w}px;height:${h}px">`}).join('<br>')||'&nbsp;':txt(c.f(q))}</td>`).join('')}</tr>`).join('')}</table>`;
+ const{l,cols,PW,title}=sheet(),F='font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#000000;',B='border:1px solid #bfbfbf;padding:5px 7px;vertical-align:top;text-align:left;',txt=v=>esc(v).replace(/\r?\n/g,'<br>')||'&nbsp;';
+ const im=(i,n)=>{const p=pics.get(i),[w,h]=fit(p.w,p.h,...cellBox(n,PW));return`<img src="${p.small}" width="${w}" height="${h}" alt="Picture" style="width:${w}px;height:${h}px">`};
+ const figs=q=>{const n=q.pics.length,w=cellBox(n,PW)[0],S='border:none;padding:0 6px 6px 0;vertical-align:top;text-align:left;';if(!n)return'&nbsp;';if(n===1)return im(q.pics[0],1);
+  return`<table border="0" cellspacing="0" cellpadding="0" style="border-collapse:collapse;border:none">${rowsOf2(q.pics.map((i,k)=>[i,k+1])).map(r=>`<tr>${r.map(([i,k])=>`<td width="${w+6}" valign="top" style="${S}${F}width:${w+6}px">${im(i,n)}<br>Fig. ${k}</td>`).join('')}${r.length<2?`<td width="${w+6}" style="${S}">&nbsp;</td>`:''}</tr>`).join('')}</table>`};
+ const html=`<p style="${F}margin:0 0 8px"><b>${esc(title)}</b></p><table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;${F}"><tr>${cols.map(c=>`<th width="${c.w}" bgcolor="#e9edf3" style="${B}${F}font-weight:bold;width:${c.w}px;background:#e9edf3">${c.h}</th>`).join('')}</tr>${l.map(q=>`<tr>${cols.map(c=>`<td width="${c.w}" valign="top" style="${B}${F}width:${c.w}px">${c.k==='pics'?figs(q):txt(c.f(q))}</td>`).join('')}</tr>`).join('')}</table>`;
  const cell=v=>/[\t\n"]/.test(v)?`"${v.replace(/"/g,'""')}"`:v,plain=title+'\n\n'+[cols.map(c=>c.h),...l.map(q=>cols.map(c=>c.k==='pics'?(q.pics.length?`(${pl(q.pics.length,'picture')})`:''):cell(String(c.f(q)))))].map(r=>r.join('\t')).join('\n');
  const done=clip(plain,html);
  toast(done?`${pl(l.length,'question')} copied. Press Ctrl+V in your email. If a picture is missing there, use Word instead.`:'The browser blocked copying. Use Excel or Word instead.',7000);
@@ -487,18 +503,21 @@ function copy(){
 function down(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1e4)}
 /* how many lines a text takes in a column of w pixels, for Excel, which does not grow rows to fit by itself here */
 const lines=(v,w)=>String(v).split('\n').reduce((n,x)=>n+Math.max(1,Math.ceil(x.length*7/(w-10))),0);
+async function captioned(p,n,part){const im=await createImageBitmap(p.full),t=Math.max(8,Math.round(p.w*part)),c=document.createElement('canvas');c.width=p.w;c.height=p.h+t;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#000';x.font=`${Math.round(t*.7)}px Calibri,Arial,sans-serif`;x.textBaseline='middle';x.fillText('Fig. '+n,0,t/2);x.drawImage(im,0,t);im.close();return toBlob(c,'image/png')}
 async function xlsx(){
- const{l,cols,title,name}=sheet(),wb=new ExcelJS.Workbook(),F=o=>({name:'Calibri',size:11,...o}),line={style:'thin',color:{argb:'FFBFBFBF'}},edge={top:line,left:line,bottom:line,right:line};
+ const{l,cols,PW,title,name}=sheet(),wb=new ExcelJS.Workbook(),F=o=>({name:'Calibri',size:11,...o}),line={style:'thin',color:{argb:'FFBFBFBF'}},edge={top:line,left:line,bottom:line,right:line};
  const s=wb.addWorksheet('Questions',{pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:'3:3'},views:[{state:'frozen',ySplit:3}]});
  s.columns=cols.map(c=>({width:(c.w-5)/7}));s.addRow([title]).getCell(1).font=F({bold:true,size:15});s.addRow([]);
  s.addRow(cols.map(c=>c.h)).eachCell(c=>{c.font=F({bold:true});c.border=edge;c.alignment={vertical:'middle'};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE9EDF3'}}});
  for(const q of l){
   const r=s.addRow(cols.map(c=>c.k==='pics'?null:c.k==='date'?(q.date?new Date(dn(q.date)*864e5):null):c.f(q)));cols.forEach((c,i)=>{const x=r.getCell(i+1);x.font=F();x.border=edge;x.alignment={vertical:'top',horizontal:'left',wrapText:true};if(c.k==='date')x.numFmt='d mmm yyyy'});
   let need=Math.max(...cols.map(c=>c.f?lines(c.f(q),c.w)*20+6:20)),at=6;const ci=cols.findIndex(c=>c.k==='pics');
-  /* Excel rows stop at 545 pixels, so several pictures in one cell shrink together to fit */
-  const box=q.pics.map(i=>{const p=pics.get(i);return[p,...fit(p.w,p.h)]}),sum=box.reduce((n,b)=>n+b[2],0),k=Math.min(1,(540-6*(box.length+1))/sum);
-  for(const[p,w,h]of box){const id=wb.addImage({buffer:await p.full.arrayBuffer(),extension:'png'});s.addImage(id,{tl:{nativeCol:ci,nativeColOff:8*9525,nativeRow:r.number-1,nativeRowOff:Math.round(at*9525)},ext:{width:w*k,height:h*k},editAs:'oneCell'});at+=h*k+6}
-  r.height=Math.min(409,Math.max(need,box.length?at:0)*.75);
+  /* Excel rows stop at 545 pixels, so many pictures in one cell shrink together to fit. The Fig. number is drawn above each picture, as a cell cannot hold text beside pictures */
+  const n=q.pics.length,cap=n>1?20:0,g=rowsOf2(q.pics.map((i,j)=>{const p=pics.get(i);return[p,j+1,...fit(p.w,p.h,...cellBox(n,PW))]})),sum=g.reduce((s,r)=>s+cap+Math.max(...r.map(b=>b[3])),0),k=Math.min(1,(540-6*(g.length+1))/sum);
+  for(const line of g){let x=8;for(const[p,j,w,h]of line){
+    const id=wb.addImage({buffer:await(n>1?await captioned(p,j,cap/w):p.full).arrayBuffer(),extension:'png'});s.addImage(id,{tl:{nativeCol:ci,nativeColOff:Math.round(x*9525),nativeRow:r.number-1,nativeRowOff:Math.round(at*9525)},ext:{width:w*k,height:(h+cap)*k},editAs:'oneCell'});x+=(cellBox(n,PW)[0]+12)*k}
+   at+=(cap+Math.max(...line.map(b=>b[3])))*k+6}
+  r.height=Math.min(409,Math.max(need,n?at:0)*.75);
  }
  down(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),name+'.xlsx');toast('Excel file exported');
 }
@@ -515,10 +534,14 @@ function zip(files){
 async function docx(){
  const{l,cols,title,name}=sheet(),X=v=>esc(String(v).replace(/[\0-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,'')),PAGE=15398,tot=cols.reduce((n,c)=>n+c.w,0),tw=c=>Math.round(c.w*PAGE/tot),media=[],rel=[];let n=0;
  const run=(v,b)=>`<w:r><w:rPr>${b?'<w:b/>':''}</w:rPr>${X(v).split(/\r?\n/).map(t=>`<w:t xml:space="preserve">${t}</w:t>`).join('<w:br/>')}</w:r>`,P=x=>`<w:p>${x}</w:p>`;
- const pic=async(i,W)=>{const p=pics.get(i),[w,h]=fit(p.w,p.h,W,340).map(v=>v*9525);n++;media.push([`word/media/p${n}.png`,new Uint8Array(await p.full.arrayBuffer())]);rel.push(`<Relationship Id="p${n}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/p${n}.png"/>`);
+ const pic=async(i,W,H)=>{const p=pics.get(i),[w,h]=fit(p.w,p.h,W,H).map(v=>v*9525);n++;media.push([`word/media/p${n}.png`,new Uint8Array(await p.full.arrayBuffer())]);rel.push(`<Relationship Id="p${n}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/p${n}.png"/>`);
   return P(`<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${w}" cy="${h}"/><wp:docPr id="${n}" name="Picture ${n}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${n}" name="Picture ${n}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="p${n}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${w}" cy="${h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`)};
+ /* W is in twips, 15 to a pixel */
+ const grid=async(q,W)=>{const m=q.pics.length,[w,h]=cellBox(m,Math.floor(W/15),340,240);if(!m)return'';if(m===1)return pic(q.pics[0],w,h);let t='';const cw=Math.floor(W/2);
+  for(const r of rowsOf2(q.pics.map((i,k)=>[i,k+1]))){let s='';for(const[i,k]of r)s+=`<w:tc><w:tcPr><w:tcW w:w="${cw}" w:type="dxa"/></w:tcPr>${await pic(i,w,h)}${P(run('Fig. '+k))}</w:tc>`;if(r.length<2)s+=`<w:tc><w:tcPr><w:tcW w:w="${cw}" w:type="dxa"/></w:tcPr><w:p/></w:tc>`;t+=`<w:tr><w:trPr><w:cantSplit/></w:trPr>${s}</w:tr>`}
+  return`<w:tbl><w:tblPr><w:tblW w:w="${cw*2}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:bottom w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="${cw}"/><w:gridCol w:w="${cw}"/></w:tblGrid>${t}</w:tbl><w:p/>`};
  const tc=(c,x,h)=>`<w:tc><w:tcPr><w:tcW w:w="${tw(c)}" w:type="dxa"/>${h?'<w:shd w:val="clear" w:color="auto" w:fill="E9EDF3"/>':''}</w:tcPr>${x}</w:tc>`;let body='';
- for(const q of l){let r='';for(const c of cols){let x='';if(c.k==='pics')for(const i of q.pics)x+=await pic(i,Math.floor(tw(c)/15)-16);else x=P(run(c.f(q)));r+=tc(c,x||P(''))}body+=`<w:tr><w:trPr><w:cantSplit/></w:trPr>${r}</w:tr>`}
+ for(const q of l){let r='';for(const c of cols){let x='';if(c.k==='pics')x=await grid(q,tw(c)-200);else x=P(run(c.f(q)));r+=tc(c,x||P(''))}body+=`<w:tr><w:trPr><w:cantSplit/></w:trPr>${r}</w:tr>`}
  const bd=['top','left','bottom','right','insideH','insideV'].map(k=>`<w:${k} w:val="single" w:sz="4" w:space="0" w:color="BFBFBF"/>`).join(''),H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',W='http://schemas.openxmlformats.org/wordprocessingml/2006/main',R='http://schemas.openxmlformats.org/officeDocument/2006/relationships',PR='http://schemas.openxmlformats.org/package/2006/relationships';
  down(zip([['[Content_Types].xml',H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'],
   ['_rels/.rels',H+`<Relationships xmlns="${PR}"><Relationship Id="r1" Type="${R}/officeDocument" Target="word/document.xml"/></Relationships>`],
@@ -544,7 +567,9 @@ async function restore(file){
 /* ---- actions ---- */
 const busy=f=>async b=>{b.disabled=true;try{await f()}catch(e){console.error(e);toast('Export failed: '+e.message)}b.disabled=false};
 const A={sync,clear:()=>{KEYS.forEach(k=>F[k]='');ticked.clear();render()},add:()=>addQ(),undo:()=>{if(!undo.length)return;qs=JSON.parse(undo.pop());save();render();toast('Undone')},tab:b=>{tab=b.dataset.k;ticked.clear();render();$(`.tf [data-k=${tab}]`).focus()},slot:()=>toast('Now press Ctrl+V to paste the screenshot here'),zoom,close:()=>dlg.close(),
- unpic:b=>{dlg.close();commit(()=>{const q=Q(b.dataset.id);q.pics=q.pics.filter(i=>i!==b.dataset.k)},'Picture deleted. Undo brings it back.')},
+ 'pic-go':b=>view(gal.id,+b.dataset.k),
+ 'pic-mv':b=>{const{id,at}=gal,to=at+ +b.dataset.k;commit(()=>{const l=Q(id).pics;[l[at],l[to]]=[l[to],l[at]]});view(id,to)},
+ unpic:()=>{const{id,at}=gal,k=Q(id).pics[at];commit(()=>{const q=Q(id);q.pics=q.pics.filter(i=>i!==k)},'Picture deleted. Undo brings it back.');view(id,Q(id).pics.length>1?-1:0)},
  none:()=>{ticked.clear();document.querySelectorAll('.k input').forEach(c=>c.checked=false);bar()},del:()=>{const n=ticked.size;commit(()=>{qs=qs.filter(q=>!ticked.has(q.id));ticked.clear()},`${pl(n,'question')} deleted. Undo brings ${n===1?'it':'them'} back.`)},
  copy:()=>gate(copy),xlsx:b=>gate(()=>busy(xlsx)(b)),docx:b=>gate(()=>busy(docx)(b)),tr:b=>translate(rowOf(b)),cp:b=>openPilot([rowOf(b)]),'cp-all':()=>openPilot(forPilot().map(q=>q.id)),'cp-use':usePilot,'cp-copy':()=>{const ok=clip(request());$('#cp').focus();if(!ok)return toast('The browser blocked copying.');toast('Copied. Press Ctrl+V in Copilot.',6000);/* only the address is opened: the questions travel by clipboard */open('https://m365.cloud.microsoft/chat','_blank','noopener,noreferrer')},gl:glossary,'gl-save':saveTerms,'gl-reset':()=>{$('#gl').value=TERMS0},'go-rest':()=>send(going.rest),'go-all':()=>send(going.all),
  'go-tr':async()=>{const ids=going.tr;dlg.close();keep(snap());let n=0;for(const i of ids){if(!await translate(i))break;n++}if(n===ids.length)toast(`${pl(n,'question')} translated. Read the English, then send it out.`,7000)},backup:busy(backup),restore:()=>$('#file').click()};
