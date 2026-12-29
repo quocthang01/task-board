@@ -111,7 +111,7 @@ kbd{font:inherit;font-weight:700;color:var(--ink);background:var(--card);border:
 .fb{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}.fb i{font-style:normal;color:var(--mute)}.fb select{min-height:36px;max-width:210px;padding:4px 11px;font-size:15px;overflow:hidden;text-overflow:ellipsis}.fb select.set{font-weight:700;background:var(--fill)}.fb .txt{margin-inline-start:6px;font-size:14px}
 @media(min-width:761px){.lk>*{min-height:34px;padding:4px 12px;font-size:14px;border-radius:10px}}@media(max-width:760px){.lk{width:100%;flex-wrap:nowrap}.lk input{flex:1;width:0;min-width:0}.lk .main{margin-inline-start:auto}}
 @media(max-width:1400px){.qt td{padding-inline-end:8px}.qt .pc{width:174px}.ph img{max-width:164px}.ph .slot{width:164px}.qt .pj{width:154px}.qt .wh{width:142px}.qt .st{width:114px}.qt .an{width:17%}}
-@media(max-width:1000px){.qt thead{display:none}.qt,.qt tbody{display:block}.qt tr{display:grid;grid-template-columns:40px 44px minmax(0,1fr);border-bottom:1px solid var(--line);padding-block:12px}.qt td{border:0;padding:4px 0;grid-column:1/-1;width:auto!important}.qt td.k{grid-column:1}.qt td.no{grid-column:2}.qt td.an::before{content:"Answer";font-size:14px;color:var(--mute)}}
+@media(max-width:1000px){.qt thead{display:none}.qt thead:has(#sb:not([hidden])){display:block}.qt thead tr{padding:0;height:48px}.qt th:not(.k){display:none}.qt th.k{grid-column:1/-1;border:0;width:auto}#sb{gap:0}#sb button{padding-inline:11px}.qt,.qt tbody{display:block}.qt tr{display:grid;grid-template-columns:40px 44px minmax(0,1fr);border-bottom:1px solid var(--line);padding-block:12px}.qt td{border:0;padding:4px 0;grid-column:1/-1;width:auto!important}.qt td.k{grid-column:1}.qt td.no{grid-column:2}.qt td.an::before{content:"Answer";font-size:14px;color:var(--mute)}}
 /* actions that are not needed all the time sit in one menu, drawn by the page */
 #mnu,#mnu::backdrop{transition:none}html:not([data-touch]) #mnu::backdrop{background:none}#mnu hr{border:0;border-top:1px solid var(--line);margin:6px 10px}#mnu small{display:block;font-size:13px;font-weight:400;color:var(--mute)}#mnu button:disabled{opacity:.45}#mnu button:not(:disabled):is(:hover,:focus-visible){background:var(--soft);outline:0}
 html:not([data-touch]) #mnu button{min-height:36px;padding:6px 14px;font-size:15px}
@@ -183,7 +183,7 @@ const MO='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),fd=s=>{con
 const dn=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};
 
 /* ---- data ---- */
-let qs=[],tab='open',undo=[],find='';const pics=new Map(),ticked=new Set();
+let qs=[],tab='open',undo=[],redo=[],find='';const pics=new Map(),ticked=new Set();
 let idb,wasQ=new Map(),wasP=new Set(),chain=Promise.resolve(),meta={backup:''};
 const chan='BroadcastChannel'in window?new BroadcastChannel('questions'):null;
 const ask=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
@@ -208,12 +208,14 @@ function save(){
  if(!put.length&&!del.length&&!add.length)return;const oq=wasQ,op=wasP;wasQ=now;wasP=used;
  chain=chain.then(()=>new Promise((ok,no)=>{const t=idb.transaction(['q','pic'],'readwrite'),q=t.objectStore('q'),p=t.objectStore('pic');add.forEach(x=>p.put(x));put.forEach(x=>q.put(x));del.forEach(i=>q.delete(i));t.oncomplete=ok;t.onabort=t.onerror=()=>no(t.error)})).then(()=>{warn(false);chan?.postMessage(1)},e=>{console.error(e);wasQ=oq;wasP=op;warn(true)});
 }
-const snap=()=>JSON.stringify(qs),keep=s=>{undo.push(s);if(undo.length>50)undo.shift()};
-function commit(fn,msg){keep(snap());fn();save();render();if(msg)toast(msg,6000,true)}
+const snap=()=>JSON.stringify(qs),keep=s=>{undo.push(s);if(undo.length>50)undo.shift();redo=[]};
+/* one step back, or forward again */
+function step(from,to,m){if(!from.length)return toast(`Nothing to ${m.toLowerCase()}`);to.push(snap());qs=JSON.parse(from.pop());before=snap();save();render();toast(from.length?`${m}: ${pl(from.length,'more step')} left`:`${m}: that was the last step`)}
+function commit(fn,msg){keep(snap());fn();before=snap();save();render();if(msg)toast(msg,6000,true)}
 let tt;function toast(m,ms=3500,back){const e=$('#toast');e.textContent=m;if(back)e.insertAdjacentHTML('beforeend','<button class="txt" data-a="undo">Undo</button>');e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,ms)}
 /* a second tab with this page open follows along; it waits while something is being typed here */
 let stale=false;const typing=()=>document.activeElement?.closest?.('#v textarea,#v input,#v select');
-async function follow(){if(typing()||dlg.open){stale=true;return}stale=false;await load();readLists();loadTerms();loadSty();undo=[];render()}
+async function follow(){if(typing()||dlg.open){stale=true;return}stale=false;await load();readLists();loadTerms();loadSty();undo=[];redo=[];render()}
 if(chan)chan.onmessage=follow;
 
 const Q=id=>qs.find(q=>q.id===id),filled=q=>q.text.trim()||q.vi.trim()||q.pics.length;
@@ -277,9 +279,9 @@ function render(){
  $('#v').innerHTML=`<h1 class="vh">Questions</h1><div class="tb"><div class="tf" role="group" aria-label="Questions shown">${tabs()}</div><div class="row lk">${qs.length?`<input type="search" id="find" placeholder="Search" aria-label="Search questions" value="${esc(find)}">`:''}<button class="qf" data-a="flt" aria-expanded="${fOpen}">Filter</button><button class="main" data-a="export" aria-haspopup="dialog">Export</button></div></div>
  <div class="fb" role="group" aria-label="Filters">${fl}</div>
  ${qs.some(q=>q.sample)?'<p class="smp">The questions marked Sample are made up. <button class="txt" data-a="smp-x">Remove them</button></p>':''}
- ${l.length?`<table class="qt sel"><thead><tr><th class="k"><label><input type="checkbox" id="kall" aria-label="Select all"></label><div id="sb" hidden><span></span><button class="del" data-a="del">Delete</button><button data-a="none">Cancel</button></div></th><th class="no">No.</th><th>Picture</th><th>Question and location</th><th>Project, task, code</th><th>Asked to, date</th><th>Status</th><th>Answer</th></tr></thead><tbody>${l.map(row).join('')}</tbody></table>`
+ ${l.length?`<table class="qt sel"><thead><tr><th class="k"><label><input type="checkbox" id="kall" aria-label="Select all"></label><div id="sb" hidden><span></span><button data-a="dup">Duplicate</button><button class="del" data-a="del">Delete</button><button data-a="none">Cancel</button></div></th><th class="no">No.</th><th>Picture</th><th>Question and location</th><th>Project, task, code</th><th>Asked to, date</th><th>Status</th><th>Answer</th></tr></thead><tbody>${l.map(row).join('')}</tbody></table>`
  :`<div class="empty"><h2>${qs.length?(find?'Nothing matches your search':tab==='answered'?'No answers yet':'No open questions here'):'No questions yet'}</h2><p>${touch?'Tap Add question to write one.':'Take a screenshot with Windows + Shift + S, come back here and press Ctrl+V.'}</p>${qs.length?'':'<button data-a="smp">See sample questions</button>'}</div>`}
- <div class="foot">${l.length&&!touch?'<span><kbd>Ctrl</kbd> <kbd>V</kbd> adds a new question, or a picture to the row you are in.</span>':''}<span>Kept only in this browser. ${meta.backup?`Last backup: ${fd(meta.backup)}.`:'No backup yet.'}</span></div>
+ <div class="foot">${l.length&&!touch?'<span><kbd>Ctrl</kbd> <kbd>V</kbd> adds a new question, or a picture to the row you are in. <kbd>Ctrl</kbd> <kbd>C</kbd> copies the ticked questions.</span>':''}<span>Kept only in this browser. ${meta.backup?`Last backup: ${fd(meta.backup)}.`:'No backup yet.'}</span></div>
  ${['p','t','c','w'].map(k=>`<datalist id="dl-${k}"></datalist>`).join('')}`;
  bar();
 }
@@ -321,6 +323,34 @@ document.addEventListener('paste',e=>{
  /* cells copied from Excel or Word carry their text and a picture of it: inside a text box the text is what is wanted */
  if(/^(TEXTAREA|INPUT)$/.test(e.target.tagName)&&d.getData('text/plain').trim())return;
  e.preventDefault();if(gal){const id=gal.id;return addPics(f,id).then(()=>{if(gal?.id===id)view(id,-1)})}addPics(f,rowOf(document.activeElement));
+});
+/* ---- a whole question can be copied and pasted as a new one: the ticked rows, the rows dragged over, or the row being edited ---- */
+const TYPE='application/x-questions';let held=[];
+function picked(){
+ if(ticked.size)return shown().filter(q=>ticked.has(q.id));
+ const s=getSelection(),td=n=>(n?.closest?n:n?.parentElement)?.closest('td');
+ if(!s.isCollapsed&&s.rangeCount&&td(s.anchorNode)!==td(s.focusNode))return[...document.querySelectorAll('.qt tbody tr')].filter(r=>s.containsNode(r,true)).map(r=>Q(r.dataset.id));
+ const q=s.isCollapsed&&Q(document.activeElement?.closest?.('tr[data-id]')?.dataset.id);return q?[q]:[];
+}
+function duplicate(l){
+ if(!l.length)return;const at=Math.max(Date.now(),...qs.map(q=>q.at+1)),no={},n=new Map();
+ for(const q of[...l].sort((a,b)=>a.no-b.no))n.set(q,no[q.project]=(no[q.project]||nextNo(q.project)-1)+1);
+ /* the copy is a new question: asked today, open, not answered yet. It uses the same pictures */
+ const c=l.map((q,i)=>{const{sample,...x}=structuredClone(q);return{...x,id:uid(),no:n.get(q),at:at+l.length-i,date:today(),status:'open',answer:'',pics:q.pics.filter(i=>pics.has(i))}});
+ if(tab==='answered')tab='open';find='';for(const k of KEYS)if(c.some(q=>!pass(q,k)))F[k]='';ticked.clear();
+ commit(()=>qs.push(...c),c.length>1?`${c.length} new questions made from the copies`:`New question ${c[0].no} made from the copy`);
+ const r=$(`tr[data-id="${c[0].id}"]`);r.querySelector('[data-f=text]').focus({preventScroll:true});r.scrollIntoView({block:'nearest'});
+}
+document.addEventListener('copy',e=>{
+ const t=e.target;if(dlg.open||mnu.open||/^(TEXTAREA|INPUT)$/.test(t.tagName)&&(t.id==='find'||t.selectionStart!==t.selectionEnd))return;
+ const l=picked();if(!l.length)return;e.preventDefault();held=structuredClone(l);
+ e.clipboardData.setData(TYPE,JSON.stringify(l.map(q=>q.id)));e.clipboardData.setData('text/plain',l.map(q=>q.text).filter(Boolean).join('\n'));
+ toast(`${l.length>1?`${l.length} questions`:`Question ${l[0].no}`} copied. Press Ctrl+V to make ${l.length>1?'new ones':'a new one'}.`,5000);
+});
+document.addEventListener('paste',e=>{
+ const d=e.clipboardData.getData(TYPE);if(!d||dlg.open||e.target.id==='find')return;e.preventDefault();
+ let l=[];try{l=JSON.parse(d).map(i=>held.find(q=>q.id===i)||Q(i)).filter(Boolean)}catch(_){}
+ if(l.length)duplicate(l);else toast('The copied question is not in this browser any more');
 });
 let over;const mark=r=>{if(over!==r){over?.classList.remove('over');r?.classList.add('over');over=r}};
 document.addEventListener('dragover',e=>{if(![...e.dataTransfer.types].includes('Files'))return;e.preventDefault();mark(e.target.closest?.('tr[data-id]')||$('#v'))});
@@ -665,8 +695,8 @@ let mixing=false;async function addSamples(){
 const busy=f=>async b=>{b.disabled=true;try{await f()}catch(e){console.error(e);toast('Export failed: '+e.message)}b.disabled=false};
 const A={sync,flt:()=>{fOpen=!fOpen;render();$('[data-a=flt]').focus()},look:()=>setLight(!isLight()),
  export:b=>{const c=chosen().length,no=!c;menu(b,[['Copy for Outlook','copy',c?`${pl(c,'question')}, ${ticked.size?'the ticked ones':'all those shown'}`:'No questions to send yet',no],['Excel','xlsx','',no],['Word','docx','',no],0,['Text style','sty','Font, size, bold, italic and colour']])},
- more:b=>menu(b,[['Undo','undo',touch?'':'Ctrl+Z',!undo.length],0,['Sync from Task board','sync',synced()],['Translate with Copilot','cp-all'],['Translation terms','gl'],0,['Download backup','backup',meta.backup?`Last one: ${fd(meta.backup)}`:'None yet'],['Open a backup','restore'],qs.some(q=>q.sample)?['Remove the samples','smp-x']:['Add sample questions','smp'],0,[isLight()?'Dark mode':'Light mode','look']]),
- sty:styler,'sty-t':b=>{const x=partOf(b);x[b.dataset.k]=!x[b.dataset.k];showSty()},'sty-c':b=>{partOf(b).c=b.dataset.k;showSty()},'sty-0':()=>{draft=structuredClone(STY0);showSty()},'sty-ok':()=>{sty=cleanSty(draft);try{localStorage.setItem('questions.style',JSON.stringify(sty))}catch(e){}dlg.close();toast('Style saved. It is used for Outlook, Excel and Word.')},smp:busy(addSamples),'smp-x':()=>commit(()=>{qs=qs.filter(q=>!q.sample);ticked.clear()},'Samples removed'),clear:()=>{KEYS.forEach(k=>F[k]='');ticked.clear();render()},add:()=>addQ(),undo:()=>{if(!undo.length)return;qs=JSON.parse(undo.pop());save();render();toast('Undone')},tab:b=>{tab=b.dataset.k;ticked.clear();render();$(`.tf [data-k=${tab}]`).focus()},slot:()=>toast('Now press Ctrl+V to paste the screenshot here'),zoom,close:()=>dlg.close(),
+ more:b=>menu(b,[['Undo','undo',touch?'':'Ctrl+Z',!undo.length],['Redo','redo',touch?'':'Ctrl+Y',!redo.length],0,['Sync from Task board','sync',synced()],['Translate with Copilot','cp-all'],['Translation terms','gl'],0,['Download backup','backup',meta.backup?`Last one: ${fd(meta.backup)}`:'None yet'],['Open a backup','restore'],qs.some(q=>q.sample)?['Remove the samples','smp-x']:['Add sample questions','smp'],0,[isLight()?'Dark mode':'Light mode','look']]),
+ sty:styler,'sty-t':b=>{const x=partOf(b);x[b.dataset.k]=!x[b.dataset.k];showSty()},'sty-c':b=>{partOf(b).c=b.dataset.k;showSty()},'sty-0':()=>{draft=structuredClone(STY0);showSty()},'sty-ok':()=>{sty=cleanSty(draft);try{localStorage.setItem('questions.style',JSON.stringify(sty))}catch(e){}dlg.close();toast('Style saved. It is used for Outlook, Excel and Word.')},smp:busy(addSamples),'smp-x':()=>commit(()=>{qs=qs.filter(q=>!q.sample);ticked.clear()},'Samples removed'),clear:()=>{KEYS.forEach(k=>F[k]='');ticked.clear();render()},add:()=>addQ(),undo:()=>step(undo,redo,'Undo'),redo:()=>step(redo,undo,'Redo'),dup:()=>duplicate(picked()),tab:b=>{tab=b.dataset.k;ticked.clear();render();$(`.tf [data-k=${tab}]`).focus()},slot:()=>toast('Now press Ctrl+V to paste the screenshot here'),zoom,close:()=>dlg.close(),
  'pic-go':b=>view(gal.id,+b.dataset.k),
  'pic-mv':b=>{const{id,at}=gal,to=at+ +b.dataset.k;commit(()=>{const l=Q(id).pics;[l[at],l[to]]=[l[to],l[at]]});view(id,to)},
  unpic:()=>{const{id,at}=gal,k=Q(id).pics[at];commit(()=>{const q=Q(id);q.pics=q.pics.filter(i=>i!==k)},'Picture deleted. Undo brings it back.');view(id,Q(id).pics.length>1?-1:0)},
@@ -696,7 +726,11 @@ document.addEventListener('change',e=>{const t=e.target,f=t.dataset.f;
  if(f==='answer'&&q.status==='open'&&q.answer.trim()&&!JSON.parse(before||'[]').find(x=>x.id===q.id)?.answer.trim())q.status='answered';
  const s=r.querySelector('select');s.value=q.status;s.className=q.status==='open'?'s-todo':'s-done';before=snap();clearTimeout(wait);save();bar();showQ(q);r.querySelector('.no span').textContent=q.no;for(const k of['project','task','code','to'])r.querySelector(`[data-f=${k}]`).value=q[k]});
 document.addEventListener('focusout',()=>{if(stale)setTimeout(()=>stale&&follow(),0)});
-document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!dlg.open&&!/^(TEXTAREA|INPUT)$/.test(e.target.tagName)){e.preventDefault();A.undo()}});
+/* Ctrl+Z steps back through the page's actions. While a box holds typing that is not finished, the browser undoes that typing first */
+let atFocus='';document.addEventListener('focusin',e=>{atFocus=e.target.value});document.addEventListener('change',e=>{if(e.target===document.activeElement)atFocus=e.target.value});
+document.addEventListener('keydown',e=>{
+ if(!(e.ctrlKey||e.metaKey)||e.altKey||dlg.open||mnu.open)return;const k=e.key.toLowerCase(),a=k==='z'?(e.shiftKey?'redo':'undo'):k==='y'?'redo':'';if(!a)return;
+ const t=e.target;if(/^(TEXTAREA|INPUT)$/.test(t.tagName)&&t.type!=='checkbox'&&(!t.dataset.f||t.value!==atFocus))return;e.preventDefault();A[a]()});
 addEventListener('pagehide',()=>{clearTimeout(wait);save()});
 
 /* ---- the season colour and drum face behind the sheet, the same as on the Task board ---- */
