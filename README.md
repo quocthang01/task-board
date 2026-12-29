@@ -15,6 +15,8 @@ Open it at https://quocthang01.github.io/task-board/
 `questions.html` is a separate page for questions to engineers, each with screenshots: https://quocthang01.github.io/task-board/questions.html
 
 - Ctrl+V adds a question with the screenshot, or adds the picture to the row being edited.
+- Tick a question, Ctrl+C, then Ctrl+V makes a new question from it (or press Duplicate). The copy is open, dated today and has no answer.
+- Ctrl+Z steps back through up to 50 actions, Ctrl+Y goes forward again. Both start afresh when the page is reloaded.
 - Questions can be written in Vietnamese. The translator built into the browser (Chrome 138, Edge 148 or newer) writes the English on the computer itself. Only the English goes out.
 - The ⋯ menu holds Undo, Sync, translation, backup, samples and light mode. Export holds Outlook, Excel, Word and Text style.
 - Translation terms holds a construction glossary, Vietnamese = English, that the translation is checked against. "Translate with Copilot" copies a request for the company Copilot and takes its answer back by paste; the page itself contacts nobody.
